@@ -2,6 +2,7 @@
 
 One line per Genie Code build session summary, newest first.
 
+* 2026-12-20 | wave d8 | session G2 | [Record Gate 2 answers](2026-12-20_wd8-G2-record-gate2.md) | edit | blocked
 * 2026-12-20 | wave d7 | session 28 | [Profile the published tables for the semantic layer](2026-12-20_wd7-28-profile-published.md) | edit | pass
 * 2026-12-20 | wave d7 | session 26 | [Reconcile against controls; Gate 2 review package](2026-12-20_wd7-26-reconciliation.md) | edit | pass
 * 2026-12-20 | wave d6 | session 25 | [Deploy and run the pipeline, fix until stable (rerun, build run 1048389536213420)](2026-12-20_wd6-25-pipeline-converge.md) | converge | pass
