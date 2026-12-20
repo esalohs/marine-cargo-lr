@@ -2,6 +2,7 @@
 
 One line per Genie Code build session summary, newest first.
 
+* 2026-12-20 | wave d3 | session 23 | [Design and Gate 1 review package](2026-12-20_wd3-23-design-package.md) | edit | pass
 * 2026-12-20 | wave d2 | session 22 | [Cross-system join proofs](2026-12-20_wd2-22-join-proofs.md) | edit | pass
 * 2026-12-20 | wave d2 | session 04 | [Deep EDA](2026-12-20_wd2-04-deep-eda.md) | edit | pass
 * 2026-12-20 | wave d1 | session 21 | [Reconciliation control profiling](2026-12-20_wd1-21-control-profiling.md) | edit | pass
