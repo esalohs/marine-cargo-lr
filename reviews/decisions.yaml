@@ -1,0 +1,195 @@
+version: 1
+decisions:
+- id: source_table_scope
+  question: Confirm which source tables the pipeline reads.
+  answer:
+  - crb_we_di_dev.raw.client_party
+  - crb_we_di_dev.raw.fx_rates
+  - crb_we_di_dev.raw.pas_policy
+  - crb_we_di_dev.transform.stg__eclipse_loss
+  - crb_we_di_dev.published.claim_policy
+  - crb_we_di_dev.published.loss_claims
+  - crb_we_di_dev.published.loss_claims_financial_detail
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - docs/design/pipeline_design.md
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: failed_join_global_client_id
+  question: Accept that the failed join from Eclipse GlobalClientId to client_party is not used?
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: conveyance
+  question: Where does conveyance (sea, air, road, rail) come from?
+  answer: not_available
+  note: No source codes conveyance. Do not use LocationName as a proxy. Drop conveyance from scope; optionally expose LocationName as loss_location_type (transit route vs storage), named as such.
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - transform.claim
+  - published.claim_financials
+  - published.policy_loss_ratio
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: premium_basis
+  question: Is written gross premium in USD the right loss ratio denominator, or is earned or net premium needed?
+  answer: proceed_without
+  note: Use written gross premium (USD). Name the measure written gross loss ratio. Incurred must be converted to USD before dividing.
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - published.policy_loss_ratio
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: fx_rate_type
+  question: Which FX rate type converts claims to USD?
+  answer: ECLIPSE
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - transform.claim_financial
+  - transform.claim_movement
+  - published.claim_financials
+  - published.policy_loss_ratio
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: fx_rate_date
+  question: Which date picks the FX rate?
+  answer: latest rate on or before valued_as_of for current financials, and on or before MovementDate for movements
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - transform.claim_financial
+  - transform.claim_movement
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: premium_client_attribution
+  question: How is premium attributed to a client for the loss ratio by client?
+  answer: client of the policy's claims (10 policies without claims unassigned)
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - transform.policy
+  - published.policy_loss_ratio
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: client_grain
+  question: What is a client?
+  answer: party_id (as the control)
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - transform.client
+  - published.claims_by_client_year_currency
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: underwriting_year
+  question: How is underwriting year defined?
+  answer: year(pas_policy.inception)
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - transform.policy
+  - published.claims_by_client_year_currency
+  - published.policy_loss_ratio
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: general_average_definition
+  question: How are general average claims identified and measured?
+  answer: staging interest = 'general average', with the participation rebuild per claim, currency and interest
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - transform.claim_interest_financial
+  - published.claim_interest_financials
+  - published.policy_loss_ratio
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: loss_ratio_currency
+  question: In which currency is the loss ratio shown?
+  answer: USD only
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - published.policy_loss_ratio
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: control_tolerance_reading
+  question: How is the control tolerance applied?
+  answer: pass when difference <= max(1.0, 0.001 x control), per row and measure
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - docs/reconciliation
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: staging_filter
+  question: Accept that the 82 raw Eclipse rows not in staging stay out?
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: recoveries_zero
+  question: Accept that recoveries are 0 in the source, so net equals gross today?
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+- id: data_quality_budget
+  question: Accept today's data quality counts (49 warn rows, 0 dropped)?
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
