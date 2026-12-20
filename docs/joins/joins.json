@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "project": "marine_cargo_lr",
+  "produced_by": {
+    "session": "22",
+    "run_id": "139442061082799",
+    "written_at": "2026-12-20T18:47:21Z"
+  },
+  "tables": [
+    {
+      "id": "crb_we_di_dev.raw.client_party",
+      "system": "Claims and policy sources",
+      "layer": "source",
+      "role": "dimension",
+      "grain": "One row per client party (party_id); includes 3 broker offices",
+      "primary_key": ["party_id"],
+      "row_count": 48,
+      "exact": true,
+      "description": "Included in docs/scope/proposed_scope.md. Cross-system joins: none (only one source system is declared)."
+    },
+    {
+      "id": "crb_we_di_dev.raw.fx_rates",
+      "system": "Claims and policy sources",
+      "layer": "source",
+      "role": "reference",
+      "grain": "One row per currency_code, rate_type and effective_date",
+      "primary_key": ["currency_code", "rate_type", "effective_date"],
+      "row_count": 30312,
+      "exact": true,
+      "description": "Included in docs/scope/proposed_scope.md. Cross-system joins: none (only one source system is declared)."
+    },
+    {
+      "id": "crb_we_di_dev.raw.pas_policy",
+      "system": "Claims and policy sources",
+      "layer": "source",
+      "role": "dimension",
+      "grain": "One row per PAS policy (policy_id)",
+      "primary_key": ["policy_id"],
+      "row_count": 219,
+      "exact": true,
+      "description": "Included in docs/scope/proposed_scope.md. Cross-system joins: none (only one source system is declared)."
+    },
+    {
+      "id": "crb_we_di_dev.transform.stg__eclipse_loss",
+      "system": "Claims and policy sources",
+      "layer": "source",
+      "role": "fact",
+      "grain": "One row per Eclipse loss movement (LossId)",
+      "primary_key": ["LossId"],
+      "row_count": 4471,
+      "exact": true,
+      "description": "Included in docs/scope/proposed_scope.md. Cross-system joins: none (only one source system is declared)."
+    },
+    {
+      "id": "crb_we_di_dev.published.claim_policy",
+      "system": "Claims and policy sources",
+      "layer": "source",
+      "role": "bridge",
+      "grain": "One row per claim policy, bridging loss_claims to pas_policy",
+      "primary_key": ["claim_policy_id"],
+      "row_count": 219,
+      "exact": true,
+      "description": "Included in docs/scope/proposed_scope.md. Cross-system joins: none (only one source system is declared)."
+    },
+    {
+      "id": "crb_we_di_dev.published.loss_claims",
+      "system": "Claims and policy sources",
+      "layer": "source",
+      "role": "dimension",
+      "grain": "One row per claim (claim_id)",
+      "primary_key": ["claim_id"],
+      "row_count": 223,
+      "exact": true,
+      "description": "Included in docs/scope/proposed_scope.md. Cross-system joins: none (only one source system is declared)."
+    },
+    {
+      "id": "crb_we_di_dev.published.loss_claims_financial_detail",
+      "system": "Claims and policy sources",
+      "layer": "source",
+      "role": "fact",
+      "grain": "One row per current claim financial detail (claim participation x currency)",
+      "primary_key": ["loss_claims_financial_detail_id"],
+      "row_count": 447,
+      "exact": true,
+      "description": "Included in docs/scope/proposed_scope.md. Cross-system joins: none (only one source system is declared)."
+    }
+  ],
+  "joins": []
+}
