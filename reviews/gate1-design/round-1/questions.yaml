@@ -12,21 +12,21 @@ questions:
     evidence: README.md#source-table-scope
     affects: [docs/design/pipeline_design.md]
     items:
-      - {value: crb_we_di_dev.raw.client_party, recommended: include, reason: "Client dimension; party_id is the control client_id.", answer: null}
-      - {value: crb_we_di_dev.raw.fx_rates, recommended: include, reason: "USD conversion.", answer: null}
-      - {value: crb_we_di_dev.raw.pas_policy, recommended: include, reason: "Only source of gross premium and inception (underwriting year).", answer: null}
-      - {value: crb_we_di_dev.transform.stg__eclipse_loss, recommended: include, reason: "Movements, recoveries and the interest flag for general average.", answer: null}
-      - {value: crb_we_di_dev.published.claim_policy, recommended: include, reason: "Bridge from claims to PAS policy.", answer: null}
-      - {value: crb_we_di_dev.published.loss_claims, recommended: include, reason: "Claim dimension and client.", answer: null}
-      - {value: crb_we_di_dev.published.loss_claims_financial_detail, recommended: include, reason: "Current incurred, paid, outstanding, recovered in native currency.", answer: null}
-      - {value: crb_we_di_dev.raw.eclipse_loss, recommended: exclude, reason: "Raw copy of staging; the 82 extra rows are outside the claim scope.", answer: null}
-      - {value: crb_we_di_dev.transform.int__eclipse_claims_rebuilt, recommended: exclude, reason: "Derivable from staging; its rule is reused for general average.", answer: null}
-      - {value: crb_we_di_dev.transform.int__eclipse_participations_rebuilt, recommended: exclude, reason: "Duplicate of loss_claims_financial_detail.", answer: null}
-      - {value: crb_we_di_dev.published.claims_stats_claim_lines, recommended: exclude, reason: "Existing report output.", answer: null}
-      - {value: crb_we_di_dev.published.claims_stats_policy_summary, recommended: exclude, reason: "Existing report; Gate 2 cross-check candidate.", answer: null}
-      - {value: crb_we_di_dev.published.contract_check_results, recommended: exclude, reason: "QA metadata, no business data.", answer: null}
-      - {value: crb_we_di_dev.published.report_parse_results, recommended: exclude, reason: "Test output, no business data.", answer: null}
-      - {value: crb_we_di_dev.published.test_results, recommended: exclude, reason: "Test output, no business data.", answer: null}
+      - {value: crb_we_di_dev.raw.client_party, recommended: include, reason: "Client dimension; party_id is the control client_id.", answer: include}
+      - {value: crb_we_di_dev.raw.fx_rates, recommended: include, reason: "USD conversion.", answer: include}
+      - {value: crb_we_di_dev.raw.pas_policy, recommended: include, reason: "Only source of gross premium and inception (underwriting year).", answer: include}
+      - {value: crb_we_di_dev.transform.stg__eclipse_loss, recommended: include, reason: "Movements, recoveries and the interest flag for general average.", answer: include}
+      - {value: crb_we_di_dev.published.claim_policy, recommended: include, reason: "Bridge from claims to PAS policy.", answer: include}
+      - {value: crb_we_di_dev.published.loss_claims, recommended: include, reason: "Claim dimension and client.", answer: include}
+      - {value: crb_we_di_dev.published.loss_claims_financial_detail, recommended: include, reason: "Current incurred, paid, outstanding, recovered in native currency.", answer: include}
+      - {value: crb_we_di_dev.raw.eclipse_loss, recommended: exclude, reason: "Raw copy of staging; the 82 extra rows are outside the claim scope.", answer: exclude}
+      - {value: crb_we_di_dev.transform.int__eclipse_claims_rebuilt, recommended: exclude, reason: "Derivable from staging; its rule is reused for general average.", answer: exclude}
+      - {value: crb_we_di_dev.transform.int__eclipse_participations_rebuilt, recommended: exclude, reason: "Duplicate of loss_claims_financial_detail.", answer: exclude}
+      - {value: crb_we_di_dev.published.claims_stats_claim_lines, recommended: exclude, reason: "Existing report output.", answer: exclude}
+      - {value: crb_we_di_dev.published.claims_stats_policy_summary, recommended: exclude, reason: "Existing report; Gate 2 cross-check candidate.", answer: exclude}
+      - {value: crb_we_di_dev.published.contract_check_results, recommended: exclude, reason: "QA metadata, no business data.", answer: exclude}
+      - {value: crb_we_di_dev.published.report_parse_results, recommended: exclude, reason: "Test output, no business data.", answer: exclude}
+      - {value: crb_we_di_dev.published.test_results, recommended: exclude, reason: "Test output, no business data.", answer: exclude}
     add: []
   - id: failed_join_global_client_id
     type: finding
@@ -35,7 +35,7 @@ questions:
     evidence: README.md#joins
     finding: "stg_eclipse_loss_to_client_party (GlobalClientId = global_party_id) is many_to_many: global_party_id 1001 is on 2 parties; orphan rate 0.0."
     recommended: accept
-    answer: null
+    answer: accept
   - id: conveyance
     type: data_gap
     question: Where does conveyance (sea, air, road, rail) come from?
@@ -44,8 +44,9 @@ questions:
     affects: [transform.claim, published.claim_financials, published.policy_loss_ratio]
     owner: Claims and policy sources data owner (Eclipse / PAS)
     request: "A table or file mapping each claim (broker_claim_number) or policy (policy_number) to a conveyance code, with the list of codes; or confirm LocationName may be used as a proxy."
-    answer: null
+    answer: not_available
     location: null
+    note: "No source codes conveyance. Do not use LocationName as a proxy. Drop conveyance from scope; optionally expose LocationName as loss_location_type (transit route vs storage), named as such."
   - id: premium_basis
     type: data_gap
     question: Is written gross premium in USD the right loss ratio denominator, or is earned or net premium needed?
@@ -54,8 +55,9 @@ questions:
     affects: [published.policy_loss_ratio]
     owner: Claims and policy sources data owner (PAS)
     request: "Earned premium and/or net premium per policy_number (with currency and as-of date), if the loss ratio must use them; otherwise answer proceed_without."
-    answer: null
+    answer: proceed_without
     location: null
+    note: "Use written gross premium (USD). Name the measure written gross loss ratio. Incurred must be converted to USD before dividing."
   - id: fx_rate_type
     type: choice
     question: Which FX rate type converts claims to USD?
@@ -64,7 +66,7 @@ questions:
     affects: [transform.claim_financial, transform.claim_movement, published.claim_financials, published.policy_loss_ratio]
     options: [ECLIPSE, CLOSE, AVG, CRRNT]
     recommended: ECLIPSE
-    answer: null
+    answer: ECLIPSE
   - id: fx_rate_date
     type: choice
     question: Which date picks the FX rate?
@@ -75,7 +77,7 @@ questions:
       - latest rate on or before valued_as_of for current financials, and on or before MovementDate for movements
       - latest rate on or before valued_as_of for all amounts
     recommended: latest rate on or before valued_as_of for current financials, and on or before MovementDate for movements
-    answer: null
+    answer: latest rate on or before valued_as_of for current financials, and on or before MovementDate for movements
   - id: premium_client_attribution
     type: choice
     question: How is premium attributed to a client for the loss ratio by client?
@@ -86,7 +88,7 @@ questions:
       - client of the policy's claims (10 policies without claims unassigned)
       - party named by pas_policy.client_name
     recommended: client of the policy's claims (10 policies without claims unassigned)
-    answer: null
+    answer: client of the policy's claims (10 policies without claims unassigned)
   - id: client_grain
     type: choice
     question: What is a client?
@@ -97,7 +99,7 @@ questions:
       - party_id (as the control)
       - global_party_id roll-up
     recommended: party_id (as the control)
-    answer: null
+    answer: party_id (as the control)
   - id: underwriting_year
     type: choice
     question: How is underwriting year defined?
@@ -108,7 +110,7 @@ questions:
       - year(pas_policy.inception)
       - year(loss_claims.accident_date)
     recommended: year(pas_policy.inception)
-    answer: null
+    answer: year(pas_policy.inception)
   - id: general_average_definition
     type: choice
     question: How are general average claims identified and measured?
@@ -119,7 +121,7 @@ questions:
       - staging interest = 'general average', with the participation rebuild per claim, currency and interest
       - claims_stats_claim_lines interest = 'general average'
     recommended: staging interest = 'general average', with the participation rebuild per claim, currency and interest
-    answer: null
+    answer: staging interest = 'general average', with the participation rebuild per claim, currency and interest
   - id: loss_ratio_currency
     type: choice
     question: In which currency is the loss ratio shown?
@@ -130,7 +132,7 @@ questions:
       - USD only
       - USD and original currency (non-USD claims divided by USD premium)
     recommended: USD only
-    answer: null
+    answer: USD only
   - id: control_tolerance_reading
     type: choice
     question: How is the control tolerance applied?
@@ -141,21 +143,21 @@ questions:
       - pass when difference <= max(1.0, 0.001 x control), per row and measure
       - pass only when difference <= min(1.0, 0.001 x control), per row and measure
     recommended: pass when difference <= max(1.0, 0.001 x control), per row and measure
-    answer: null
+    answer: pass when difference <= max(1.0, 0.001 x control), per row and measure
   - id: staging_filter
     type: finding
     question: Accept that the 82 raw Eclipse rows not in staging stay out?
     evidence: README.md#staging-filter
     finding: "82 raw.eclipse_loss rows have a BrokerClaimNumber not starting B0801; they belong to 4 claims not in loss_claims or the control."
     recommended: accept
-    answer: null
+    answer: accept
   - id: recoveries_zero
     type: finding
     question: Accept that recoveries are 0 in the source, so net equals gross today?
     evidence: README.md#recoveries
     finding: "All recovery columns in stg__eclipse_loss and loss_claims_financial_detail are 0 on every row."
     recommended: accept
-    answer: null
+    answer: accept
   - id: data_quality_budget
     type: finding
     question: Accept today's data quality counts (49 warn rows, 0 dropped)?
@@ -163,9 +165,9 @@ questions:
     evidence: README.md#data-quality-budget
     finding: "warn: not_broker_office 3, global_party_id_unique 2, settlement_date_present 44; all drop expectations 0."
     recommended: accept
-    answer: null
+    answer: accept
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
-  comment: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: "2026-12-20"
+  comment: "Approved"
