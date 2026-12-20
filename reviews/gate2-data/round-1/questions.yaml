@@ -1,0 +1,30 @@
+version: 1
+gate: data
+round: 1
+build_run_id: "1048389536213420"
+created: "2026-12-20"
+readme: README.md
+questions:
+  - id: reconciliation_result_client_incurred_claims
+    type: finding
+    question: Accept that the published claims_by_client_year_currency reconciles to the client_incurred_claims control?
+    context: Authoritative control, tolerance max(1.0, 0.001 x control) per key and measure, native currency, as_of 2026-12-20. No mismatch groups.
+    evidence: README.md#reconciliation-result
+    affects: [published.claims_by_client_year_currency]
+    finding: "220 of 220 keys matched; mismatched incurred 0, paid 0, outstanding 0; missing in published 0, missing in control 0; max difference 0.00. Cross-check on claim_financials: 220 of 220."
+    recommended: accept
+    answer: null
+  - id: control_coverage
+    type: finding
+    question: Accept that the only control covers native-currency claims financials, and not USD conversion, recoveries, premium, general average or the loss ratio?
+    context: de_sources.json declares one control. Recoveries are 0 in the source (accepted at Gate 1).
+    evidence: README.md#control-coverage
+    affects: [published.policy_loss_ratio, published.claim_interest_financials, published.claim_financials]
+    finding: "Measures USD amounts, written gross loss ratio and general average are not checked against any control."
+    recommended: accept
+    answer: null
+sign_off:
+  approve: null
+  answered_by: null
+  answered_on: null
+  comment: null
