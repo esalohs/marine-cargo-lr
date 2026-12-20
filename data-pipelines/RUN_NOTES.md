@@ -1,9 +1,9 @@
 # Run notes: de_pipeline (dev)
 
-Session 25, wave d6, build run 1099518326895600, 2026-12-20.
+Session 25, wave d6, build run 1048389536213420, 2026-12-20 (rerun after build run 1099518326895600, whose gate failed only on the git push).
 
-* Pipeline: `[dev ethan_lee] marine_cargo_lr_pipeline`, id `7be43481-e152-4bf0-a964-66df69f6b28e` (created by this session's first `bundle deploy --target dev`).
-* Final update: `37ba2858-9835-42e7-b38e-69e45e1b8368`, state COMPLETED (about 100 s). Event log for the update: 165 events, all INFO (no WARN or ERROR).
+* Pipeline: `[dev ethan_lee] marine_cargo_lr_pipeline`, id `7be43481-e152-4bf0-a964-66df69f6b28e` (created by session 25 in build run 1099518326895600; this run's `bundle deploy --target dev` left it unchanged).
+* Final update: `22abb83c-1a6c-4df6-adb1-67b2b43dd1cb`, state COMPLETED (about 60 s). Event log for the update: 148 events, all INFO (no WARN or ERROR); all 16 flows COMPLETED.
 * Catalog `crb_we_marine_uat`; all datasets are materialized views written by this update.
 
 ## Rows per table
@@ -47,4 +47,5 @@ Actual counts match the design exactly; no differences to carry to Gate 2. No ex
 
 | n | Update | Result | Errors | Fix |
 | --- | --- | --- | --- | --- |
-| 1 | 37ba2858-9835-42e7-b38e-69e45e1b8368 | stable | none | none |
+| 1 (build run 1099518326895600) | 37ba2858-9835-42e7-b38e-69e45e1b8368 | stable | none | none |
+| 1 (build run 1048389536213420) | 22abb83c-1a6c-4df6-adb1-67b2b43dd1cb | stable | none | none |

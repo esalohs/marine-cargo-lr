@@ -1,5 +1,18 @@
 # Session 25 (wave d6): pipeline converge
 
+## Rerun: build run 1048389536213420 (continuation 0)
+
+Status: pass. Branch genie-build-development (checked: .git HEAD); sync at 9e74be8, matching origin (the earlier gate's push problem is resolved).
+
+* Why rerun: build run 1099518326895600 passed this session, but its d6 gate failed only because `git push` was blocked. The d6 gate needs tables written during the current run, so this run deployed and ran the pipeline again rather than only re-validating.
+* Attempt 1: `bundle deploy --target dev` changed nothing (1 resource unchanged, 0 files uploaded). `bundle run de_pipeline --target dev --no-wait` started update 22abb83c-1a6c-4df6-adb1-67b2b43dd1cb on pipeline 7be43481-e152-4bf0-a964-66df69f6b28e; it reached COMPLETED in about 60 s. Event log: 148 events, all INFO; all 16 flows COMPLETED. Classified stable; no fixes needed; no self-soak (triggered pipeline, `soak_minutes: 0`).
+* Rows by COUNT(*) are the same as in the earlier run (the table below is still correct). Quarantine tables are empty.
+* Expectations: 30 reported, 49 failed warn rows (client not_broker_office 3, client global_party_id_unique 2, claim_movement settlement_date_present 44), 0 dropped. These match the design. No expectation changed.
+* Files: `data-pipelines/RUN_NOTES.md` updated (final update id, attempt row for this run).
+* Checks: bundle validate --strict --target dev OK; bundle deploy OK; update COMPLETED; designed tables have rows. Not checked here: column-by-column comparison with docs/design/pipeline_design.md (the d6 gate checks it).
+
+## Original run: build run 1099518326895600
+
 Run 1099518326895600, branch genie-build-development (checked: .git HEAD), mode converge, continuation 0. Status: pass.
 
 ## What happened
