@@ -1,0 +1,21 @@
+resources:
+  pipelines:
+    de_pipeline:
+      name: marine_cargo_lr_pipeline
+      # Default publishing mode: published tables use the default catalog/schema;
+      # transform tables are written with fully qualified names in the transform schema.
+      catalog: ${var.catalog}
+      schema: ${var.published_schema}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      libraries:
+        - glob:
+            include: ../transformations/**
+      configuration:
+        # Read by the SQL files as ${target_catalog}, ${transform_schema}, ${source_catalog}, ${fx_rate_type}.
+        target_catalog: ${var.catalog}
+        transform_schema: ${var.transform_schema}
+        published_schema: ${var.published_schema}
+        source_catalog: ${var.source_catalog}
+        fx_rate_type: ${var.fx_rate_type}

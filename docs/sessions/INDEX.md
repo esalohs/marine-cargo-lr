@@ -2,6 +2,7 @@
 
 One line per Genie Code build session summary, newest first.
 
+* 2026-12-20 | wave d5 | session 24 | [Author the transform and published pipeline](2026-12-20_wd5-24-pipeline-authoring.md) | edit | pass
 * 2026-12-20 | wave d4 | session G1 | [Record Gate 1 answers](2026-12-20_wd4-G1-record-gate1.md) | edit | pass
 * 2026-12-20 | wave d4 | session G1 | [Record Gate 1 answers](2026-12-20_wd4-G1-record-gate1.md) | edit | blocked
 * 2026-12-20 | wave d3 | session 23 | [Design and Gate 1 review package](2026-12-20_wd3-23-design-package.md) | edit | pass

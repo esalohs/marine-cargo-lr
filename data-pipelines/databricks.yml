@@ -1,0 +1,46 @@
+# marine_cargo_lr data engineering bundle (Lakeflow Spark Declarative Pipeline).
+#
+# One pipeline (resource key de_pipeline) builds the transform tables in the
+# destination transform schema and the published tables in the published schema,
+# as designed in docs/design/pipeline_design.md and signed off at Gate 1
+# (reviews/decisions.yaml). See README.md.
+#
+# No workspace host, user names or real catalog values live in this file. Put the
+# real catalog values in the gitignored
+# .databricks/bundle/<target>/variable-overrides.json.
+bundle:
+  # Project-specific: the bundle name sets the deployment root (~/.bundle/<name>/<target>).
+  name: "marine_cargo_lr-data-pipelines"
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Destination catalog of the transform and published schemas (set it in variable-overrides.json)
+  source_catalog:
+    description: Catalog of the source tables (raw.client_party, raw.fx_rates, raw.pas_policy, transform.stg__eclipse_loss, published.claim_policy, published.loss_claims, published.loss_claims_financial_detail); set it in variable-overrides.json
+  schema_prefix:
+    description: Prefix put in front of the schema names; dev sets dev_<short user name>_
+    default: ""
+  transform_schema:
+    description: Destination schema of the transform tables
+    default: ${var.schema_prefix}transform
+  published_schema:
+    description: Destination schema of the published tables (the pipeline's default schema)
+    default: ${var.schema_prefix}published
+  fx_rate_type:
+    description: FX rate type used to convert native amounts to USD (Gate 1 fx_rate_type)
+    default: ECLIPSE
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema_prefix: dev_${workspace.current_user.short_name}_
+
+  prd:
+    mode: production
+    workspace:
+      root_path: /Workspace/.bundle/${bundle.name}/${bundle.target}
