@@ -2,6 +2,7 @@
 
 One line per Genie Code build session summary, newest first.
 
+* 2026-12-21 | wave 7 | session 11 | [Benchmark Baseline & Tuning Plan 01](2026-12-21_w7-11-baseline-eval.md) | edit | pass
 * 2026-12-21 | wave 6 | session 10c | [Benchmark Questions: Cross-View](2026-12-21_w6-10c-cross-view-benchmark.md) | edit | pass
 * 2026-12-21 | wave 6 | session 10b | [Benchmark Questions: View Group B](2026-12-21_w6-10b-benchmark-group-b.md) | edit | pass
 * 2026-12-21 | wave 6 | session 10a | [Benchmark Questions: View Group A](2026-12-21_w6-10a-benchmark-group-a.md) | edit | pass
