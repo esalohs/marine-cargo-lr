@@ -36,9 +36,10 @@ All have exhaustion records from iterations 1-3: steps 1, 7 (iteration 1), steps
 Pattern: CTE on claim_interest grouped by Underwriting Year + Interest, CTE on policy grouped by Underwriting Year, join on Underwriting Year.
 
 ```
-status: planned
+status: applied
 question_ids: [x-012, x-055, x-056]
 expected_effect: Genie follows the CTE pattern for interest-breakdown cross-view queries
+outcome: x-012 still failing, x-055 still failing, x-056 still failing; tuning +2 overall, holdout +5; pattern demonstrated but Genie did not generalize to these specific questions
 ```
 
 Exhaustion records:
@@ -53,9 +54,10 @@ Exhaustion records:
 Pattern: CTE on claims/claim_interest grouped by Underwriting Year, CTE on policy grouped by Underwriting Year, join on Underwriting Year and compute ratio.
 
 ```
-status: planned
+status: applied
 question_ids: [x-029, x-030, x-014]
 expected_effect: Genie follows CTE pattern for paid/outstanding-vs-premium cross-view queries
+outcome: x-029 still failing, x-030 still failing, x-014 now passing; 1 of 3 direct targets fixed; indirect gains elsewhere
 ```
 
 Exhaustion records:
@@ -70,9 +72,10 @@ Exhaustion records:
 Pattern: CTE on policy with date filter, CTE on claims by Policy Number, join on Policy Number.
 
 ```
-status: planned
+status: applied
 question_ids: [x-032, x-048]
 expected_effect: Genie follows CTE pattern for policy-number join cross-view queries
+outcome: x-032 still failing, x-048 still failing; pattern demonstrated but Genie did not generalize to date-filtered policy-number joins
 ```
 
 Exhaustion records:
@@ -92,3 +95,7 @@ Exhaustion records:
 ## Priority
 
 Apply the 3 example SQL entries. Evaluate. If holdout recovers to ≥33/39, the asymptote can be checked. If holdout drops further, plan 05 must revert the step 9 softening from iteration 3.
+
+## Applied
+
+Plan applied in iteration 4 (session 15, run 819822750933730). Eval run `01f1fd01ec661930ab915bb4ca053a0a`. Tuning 93/114 (81.6%, +1.8pp). Holdout 37/39 (94.9%, +12.8pp from iter3, new best). Overall 130/153 (85.0%, +4.6pp). Asymptote reached. 1 direct target fixed (x-014); 6 other questions fixed (net +2 tuning, +5 holdout). No tuning_plan_05 needed.

@@ -164,5 +164,35 @@
       "correct": 91,
       "n": 114
     }
+  },
+  {
+    "changes": [
+      {
+        "detail": "Example SQL 1: interest breakdown as share of premium (CTE claim_interest + policy, join on Underwriting Year)",
+        "step": 10
+      },
+      {
+        "detail": "Example SQL 2: paid/outstanding vs premium by year (CTE claims + policy, join on Underwriting Year)",
+        "step": 10
+      },
+      {
+        "detail": "Example SQL 3: policy-number join with date filter (CTE policy filtered + claims, join on Policy Number)",
+        "step": 10
+      }
+    ],
+    "eval_run_id": "01f1fd01ec661930ab915bb4ca053a0a",
+    "holdout": {
+      "accuracy": 0.9487179487179487,
+      "correct": 37,
+      "n": 39
+    },
+    "iteration": 4,
+    "label": "iteration_04",
+    "started_at": "2026-12-21T05:46:52Z",
+    "tuning": {
+      "accuracy": 0.8157894736842105,
+      "correct": 93,
+      "n": 114
+    }
   }
 ]

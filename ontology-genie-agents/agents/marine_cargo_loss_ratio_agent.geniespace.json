@@ -2816,6 +2816,43 @@
   "instructions": {
     "example_question_sqls": [
       {
+        "id": "1adce4f80b784faf09be58c0c251235e",
+        "question": [
+          "What share of written premium does each interest represent in each underwriting year?"
+        ],
+        "sql": [
+          "WITH i AS (",
+          "  SELECT `Underwriting Year` AS underwriting_year, `Interest` AS interest, MEASURE(`Gross Incurred Loss (USD)`) AS incurred_usd",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_interest GROUP BY ALL),",
+          "p AS (",
+          "  SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Written Gross Premium (USD)`) AS written_premium_usd",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL)",
+          "SELECT i.underwriting_year, i.interest, i.incurred_usd, p.written_premium_usd,",
+          "  i.incurred_usd / NULLIF(p.written_premium_usd, 0) AS share_of_premium",
+          "FROM i JOIN p ON i.underwriting_year = p.underwriting_year",
+          "ORDER BY i.underwriting_year, i.interest"
+        ]
+      },
+      {
+        "id": "3d9615fd2b1f36ac2598b9be4c73c102",
+        "question": [
+          "By underwriting year, how do paid losses and outstanding reserves compare with written premium?"
+        ],
+        "sql": [
+          "WITH c AS (",
+          "  SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Paid Loss (USD)`) AS paid_usd, MEASURE(`Outstanding Loss Reserve (USD)`) AS outstanding_usd",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims GROUP BY ALL),",
+          "p AS (",
+          "  SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Written Gross Premium (USD)`) AS written_premium_usd",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL)",
+          "SELECT p.underwriting_year, p.written_premium_usd, c.paid_usd, c.outstanding_usd,",
+          "  c.paid_usd / NULLIF(p.written_premium_usd, 0) AS paid_to_premium,",
+          "  c.outstanding_usd / NULLIF(p.written_premium_usd, 0) AS outstanding_to_premium",
+          "FROM p LEFT JOIN c ON p.underwriting_year = c.underwriting_year",
+          "ORDER BY p.underwriting_year"
+        ]
+      },
+      {
         "id": "4f070f9a922a59e9959a532ed35a2933",
         "question": [
           "Which 10 clients have the highest gross incurred loss in USD?"
@@ -2826,6 +2863,25 @@
           "GROUP BY `Client Name`",
           "ORDER BY gross_incurred_usd DESC",
           "LIMIT 10"
+        ]
+      },
+      {
+        "id": "f1cd98e7102f6007585be4f318229d65",
+        "question": [
+          "For policies that incepted in 2025, show each policy's premium alongside its claim count and incurred loss."
+        ],
+        "sql": [
+          "WITH p AS (",
+          "  SELECT `Policy Number` AS policy_number, MEASURE(`Written Gross Premium (USD)`) AS written_premium_usd",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy",
+          "  WHERE `Policy Inception Date` >= DATE'2025-01-01' AND `Policy Inception Date` < DATE'2026-01-01'",
+          "  GROUP BY ALL),",
+          "c AS (",
+          "  SELECT `Policy Number` AS policy_number, MEASURE(`Claim Count`) AS claims, MEASURE(`Gross Incurred Loss (USD)`) AS incurred_usd",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims GROUP BY ALL)",
+          "SELECT p.policy_number, p.written_premium_usd, coalesce(c.claims, 0) AS claims, coalesce(c.incurred_usd, 0) AS incurred_usd",
+          "FROM p LEFT JOIN c ON p.policy_number = c.policy_number",
+          "ORDER BY incurred_usd DESC, p.policy_number"
         ]
       },
       {
