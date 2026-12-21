@@ -13,7 +13,7 @@ questions:
     affects: [published.claims_by_client_year_currency]
     finding: "220 of 220 keys matched; mismatched incurred 0, paid 0, outstanding 0; missing in published 0, missing in control 0; max difference 0.00. Cross-check on claim_financials: 220 of 220."
     recommended: accept
-    answer: null
+    answer: accept
   - id: control_coverage
     type: finding
     question: Accept that the only control covers native-currency claims financials, and not USD conversion, recoveries, premium, general average or the loss ratio?
@@ -22,9 +22,9 @@ questions:
     affects: [published.policy_loss_ratio, published.claim_interest_financials, published.claim_financials]
     finding: "Measures USD amounts, written gross loss ratio and general average are not checked against any control."
     recommended: accept
-    answer: null
+    answer: accept
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
-  comment: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: "2026-12-20"
+  comment: "Approved"
