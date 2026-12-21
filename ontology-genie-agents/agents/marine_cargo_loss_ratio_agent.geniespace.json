@@ -1,0 +1,132 @@
+{
+  "config": {
+    "sample_questions": [
+      {
+        "id": "0b36ad4e23da525ea9d4e4545f2c7e4b",
+        "question": [
+          "What is the claim frequency per policy by underwriting year?"
+        ]
+      },
+      {
+        "id": "0e5c7ef7016256ae95bd6319720ef557",
+        "question": [
+          "Which 10 clients have the highest gross incurred loss in USD?"
+        ]
+      },
+      {
+        "id": "4a00473312aa56628c134bc8ba53dc38",
+        "question": [
+          "How many open claims are there and what is their outstanding loss reserve in USD?"
+        ]
+      },
+      {
+        "id": "63f34e5015c65ae08a2f623770bfd3e5",
+        "question": [
+          "What is the written gross loss ratio by underwriting year?"
+        ]
+      },
+      {
+        "id": "6c929cb83d4a5f8aa9220b477d809a89",
+        "question": [
+          "How did written gross premium and the loss ratio change year over year by underwriting year?"
+        ]
+      },
+      {
+        "id": "73707c52c6eb512d89e2bc2ed4cbe22d",
+        "question": [
+          "How does the loss ratio excluding general average compare with the loss ratio including it, by underwriting year?"
+        ]
+      },
+      {
+        "id": "b11fe10da8ef5d6ca1121a5263a2df44",
+        "question": [
+          "What is the average claim severity in USD by underwriting year?"
+        ]
+      },
+      {
+        "id": "cab148f810265fefabec0e509afbf9ac",
+        "question": [
+          "What is the gross incurred loss in original currency by client, underwriting year and currency?"
+        ]
+      },
+      {
+        "id": "f60b86d107d8534789e89f6e9795309b",
+        "question": [
+          "How much general average incurred is there in USD, and what share of total incurred is it?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "description": [
+          "Claim amounts by interest (cargo indemnity, expenses, general average), original currency and USD; home of the general average population."
+        ],
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_interest"
+      },
+      {
+        "description": [
+          "Claim financials at current valuation (incurred, paid, outstanding, recoveries, net) by claim, client, policy, underwriting year, currency, status and loss location type."
+        ],
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims"
+      },
+      {
+        "description": [
+          "Reconciled claim totals by client, underwriting year and original currency; matches the client incurred claims control."
+        ],
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_client_year_currency"
+      },
+      {
+        "description": [
+          "Policy-grain loss ratios: written gross premium (USD) against gross and net incurred loss (USD), by underwriting year and client."
+        ],
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+      }
+    ]
+  },
+  "instructions": {
+    "example_question_sqls": [
+      {
+        "id": "4f070f9a922a59e9959a532ed35a2933",
+        "question": [
+          "Which 10 clients have the highest gross incurred loss in USD?"
+        ],
+        "sql": [
+          "SELECT `Client Name`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd",
+          "FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims",
+          "GROUP BY `Client Name`",
+          "ORDER BY gross_incurred_usd DESC",
+          "LIMIT 10"
+        ]
+      },
+      {
+        "id": "fa2b0ee7286b55289d8b22b96a7919bf",
+        "question": [
+          "How did written gross premium and the loss ratio change year over year by underwriting year?"
+        ],
+        "sql": [
+          "WITH y AS (",
+          "  SELECT `Underwriting Year`, MEASURE(`Written Gross Premium (USD)`) AS premium_usd, MEASURE(`Written Gross Loss Ratio`) AS loss_ratio",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy",
+          "  GROUP BY `Underwriting Year`)",
+          "SELECT `Underwriting Year`, premium_usd,",
+          "  premium_usd - LAG(premium_usd) OVER (ORDER BY `Underwriting Year`) AS premium_change_usd,",
+          "  loss_ratio, loss_ratio - LAG(loss_ratio) OVER (ORDER BY `Underwriting Year`) AS loss_ratio_change",
+          "FROM y",
+          "ORDER BY `Underwriting Year`"
+        ]
+      }
+    ],
+    "text_instructions": [
+      {
+        "content": [
+          "Take premium and loss ratios only from mv_marine_cargo_loss_ratio_policy; never combine premium with a claim-level view, because claim rows repeat each policy's premium.",
+          "Earned or adjusted premium, a paid loss ratio and accident-year figures are not available in these views; say so instead of substituting another measure."
+        ],
+        "id": "c086c407da44535193c7a6669c831f49"
+      }
+    ]
+  },
+  "version": 2
+}

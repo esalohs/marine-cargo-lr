@@ -1,0 +1,19 @@
+domains:
+- name: marine_cargo_loss_ratio
+  description: Marine cargo loss ratios by underwriting year and client, gross and
+    net of recoveries, in original currency and USD, with general average tracked
+    separately.
+  subdomains:
+  - name: claims_experience
+    description: Claim amounts (incurred, paid, outstanding, recoveries), claim status
+      and the general average population.
+    metric_views:
+    - mv_marine_cargo_loss_ratio_claim_interest
+    - mv_marine_cargo_loss_ratio_claims
+    - mv_marine_cargo_loss_ratio_client_year_currency
+    agent: marine_cargo_loss_ratio_agent
+  - name: loss_ratio
+    description: Policy-grain loss ratios on written gross premium (USD).
+    metric_views:
+    - mv_marine_cargo_loss_ratio_policy
+    agent: marine_cargo_loss_ratio_agent
