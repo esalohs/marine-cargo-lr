@@ -193,3 +193,29 @@ decisions:
     gate: design
     round: 1
     file: reviews/gate1-design/round-1/questions.yaml
+- id: reconciliation_result_client_incurred_claims
+  question: Accept that the published claims_by_client_year_currency reconciles to the client_incurred_claims control?
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - published.claims_by_client_year_currency
+  source:
+    kind: review
+    gate: data
+    round: 1
+    file: reviews/gate2-data/round-1/questions.yaml
+- id: control_coverage
+  question: Accept that the only control covers native-currency claims financials, and not USD conversion, recoveries, premium, general average or the loss ratio?
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-20'
+  affects:
+  - published.policy_loss_ratio
+  - published.claim_interest_financials
+  - published.claim_financials
+  source:
+    kind: review
+    gate: data
+    round: 1
+    file: reviews/gate2-data/round-1/questions.yaml
