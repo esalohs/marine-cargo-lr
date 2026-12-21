@@ -69,7 +69,7 @@ measures:
       - general average claims
   - name: Gross Incurred Loss (USD)
     expr: SUM(source.incurred_usd)
-    comment: "Paid indemnity plus paid fees plus outstanding, all interests, USD at the ECLIPSE rate. For 'expenses incurred' or 'claims-handling expenses' filter Interest = 'expenses' on this measure (MEASURE(`Gross Incurred Loss (USD)`) FILTER (WHERE Interest = 'expenses')); do not use Paid Fees (USD), which is a different amount. Likewise Interest = 'cargo' gives cargo (indemnity) incurred"
+    comment: "Paid indemnity plus paid fees plus outstanding, all interests, USD at the ECLIPSE rate"
     synonyms:
       - incurred loss
       - incurred

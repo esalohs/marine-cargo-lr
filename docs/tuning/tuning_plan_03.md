@@ -35,15 +35,17 @@ The 3 cross-view regressions (x-031, x-047, x-054) may be caused by the CTE inst
 
 ## Proposed fixes
 
-### Step 1 — Revert/narrow Gross Incurred Loss comment (3 regressions)
+### Step 1 — Revert/narrow Gross Incurred Loss comment (3 regressions) — APPLIED
 
 * Narrow the Gross Incurred Loss (USD) comment on claim_interest: remove the leading "For 'expenses incurred'..." guidance from the measure comment and move it to the Interest dimension comment only (where it already exists). The measure comment should not steer Genie toward filtering when the question does not ask for a filter. (a-018, a-024, a-034)
+* **Outcome:** Applied in iteration 3. Comment narrowed to base definition. a-018 and a-024 fixed. a-034 still failing (Genie still selects wrong columns for top-10 GA incurred breakdown).
 
-### Step 9 — Soften cross-view instruction (3 regressions)
+### Step 9 — Soften cross-view instruction (3 regressions) — APPLIED
 
 * Change "Never query two metric views in a single SELECT" to "When combining measures from two metric views, prefer aggregating each in its own CTE grouped by the shared key, then joining the CTEs. Avoid querying two metric views in a single ungrouped SELECT." This preserves guidance while allowing Genie flexibility for simpler cross-view queries. (x-031, x-047, x-054)
+* **Outcome:** Applied in iteration 3. x-031 and x-054 fixed. x-047 still failing. x-042 regressed (was passing in iteration 2). Holdout dropped 1 question (33→32).
 
-### Step 10 — Example SQL for persistent cross-view failures (up to 3 examples)
+### Step 10 — Example SQL for persistent cross-view failures (up to 3 examples) — NOT APPLIED (deferred to plan 04)
 
 After steps 1 and 9 are evaluated, if persistent cross-view failures remain, add up to 3 example SQL for the most common cross-view patterns:
 
