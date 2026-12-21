@@ -18,3 +18,8 @@ Run 752245994868295, branch genie-build-development (checked read-only: on branc
 ## Notes
 * The SDK package is not installed on this compute; validation used the schemas from the repo clone `~/wtw-agentic-de/genie-ontology-modeled-knowledge-sdk/src/genie_ontology_modeled_knowledge_sdk/schemas/` with jsonschema.
 * No Git commands run. No requests for other sessions.
+
+## Run 819822750933730 (re-run, already completed)
+* The earlier run's d8 gate failed only because its integrator push of 26c2b2c was blocked by the execution safety check; the work itself passed. This run's wave_d8_sync.json shows genie-build-development at 26c2b2c, matching origin.
+* Branch checked read-only: on genie-build-development at 26c2b2c, working tree clean.
+* Re-validated with no changes: the Gate 2 round-1 sheet validates (0 errors) and is signed off (approve true, ethan.lee@databricks.com, 2026-12-20). The ledger validates against decisions.schema.json (0 errors, 17 entries, no duplicate ids). Both Gate 2 answers are already in the ledger with source gate data, round 1. `reviews/decisions.yaml` was not edited in this run.
