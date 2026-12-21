@@ -13,7 +13,7 @@ questions:
     affects: [docs/tuning/tuning_summary.md, docs/evaluation/report_simulation_results.md]
     finding: "Scores come from crb_we_di_dev development data and the [dev ethan_lee] agent. Stop rule reached at iteration 4 (last deltas 2.63 / 1.75 pp, holdout gap 0.0 pp)."
     recommended: accept
-    answer: null
+    answer: accept
   - id: ambiguity_x_019
     type: choice
     question: "x-019: when asked to compare average claim size from the claim detail and from the policy figures, which reading is right?"
@@ -25,7 +25,7 @@ questions:
       - one average claim size from the claims view only
       - the question is unclear; reword the benchmark question
     recommended: both measures side by side by underwriting year (claims view Claim Severity and policy view Claim Severity)
-    answer: null
+    answer: both measures side by side by underwriting year (claims view Claim Severity and policy view Claim Severity)
   - id: ambiguity_x_040
     type: choice
     question: "x-040: should recoveries next to the net loss ratio be shown by year only, or may the answer add a client breakdown?"
@@ -36,7 +36,7 @@ questions:
       - by underwriting year only (the benchmark is right; tighten the Recoveries (USD) comment)
       - a client breakdown is acceptable when the yearly totals are right (accept extra columns in grading)
     recommended: by underwriting year only (the benchmark is right; tighten the Recoveries (USD) comment)
-    answer: null
+    answer: by underwriting year only (the benchmark is right; tighten the Recoveries (USD) comment)
   - id: ambiguity_x_055
     type: choice
     question: "x-055: what does 'expenses' mean when asked for expenses as a share of premium by year?"
@@ -48,7 +48,7 @@ questions:
       - Paid Fees (adjuster and surveyor fees)
       - the question is unclear; reword the benchmark question
     recommended: incurred on the Expenses interest (add an Expenses Incurred (USD) measure)
-    answer: null
+    answer: incurred on the Expenses interest (add an Expenses Incurred (USD) measure)
   - id: ambiguity_a_034
     type: choice
     question: "a-034: what should 'the ten clients with the most general average incurred in USD' return?"
@@ -60,7 +60,7 @@ questions:
       - client, general average incurred and its share of the client's total incurred
       - the question is unclear; reword the benchmark question
     recommended: client and general average incurred (USD) only, ranked, from a dedicated General Average Incurred (USD) measure
-    answer: null
+    answer: client and general average incurred (USD) only, ranked, from a dedicated General Average Incurred (USD) measure
   - id: ambiguity_b_020
     type: choice
     question: "b-020: 'How many claim records per currency are there in each underwriting year?' Which answer is right?"
@@ -71,7 +71,7 @@ questions:
       - a count per underwriting year and original currency (fix the benchmark answer)
       - one count per underwriting year using Claim Count (per Currency) (keep the benchmark; rename or comment the measure)
     recommended: a count per underwriting year and original currency (fix the benchmark answer)
-    answer: null
+    answer: a count per underwriting year and original currency (fix the benchmark answer)
   - id: benchmark_defects
     type: finding
     question: Accept that no benchmark defects were found in tuning?
@@ -80,7 +80,7 @@ questions:
     affects: [docs/tuning/benchmark]
     finding: "No benchmark defect recorded in iterations 1-4."
     recommended: accept
-    answer: null
+    answer: accept
   - id: remaining_join_failures
     type: finding
     question: Accept the 16 remaining join-issue and filter failures for this build, with right-grain measures or a cross-view table as the next fix?
@@ -89,7 +89,7 @@ questions:
     affects: [ontology-metric-views/metric_views, data-pipelines]
     finding: "Join issue: x-002, x-003, x-004, x-012, x-015, x-020, x-029, x-030, x-032, x-042, x-048, x-050, x-056. Filter / edge: x-028, a-037, b-036 (new in iteration 4, SQL did not succeed)."
     recommended: accept
-    answer: null
+    answer: accept
   - id: report_failure_r3_t07
     type: finding
     question: "Report r3_t07 (average days from accident to close for closed claims) failed: fix by exposing the dates, or accept?"
@@ -98,7 +98,7 @@ questions:
     affects: [published.claim_financials, mv_marine_cargo_loss_ratio_claims]
     finding: "accident_date and close_date exist in source loss_claims but are not carried into the published tables or metric views (missing column)."
     recommended: fix
-    answer: null
+    answer: fix
   - id: report_failure_r4_t08
     type: finding
     question: "Report r4_t08 (paid loss ratio overall) failed: fix with a Paid Loss Ratio measure, or accept?"
@@ -107,15 +107,15 @@ questions:
     affects: [mv_marine_cargo_loss_ratio_policy]
     finding: "Agent capability: the agent did not divide paid loss by written premium. A Paid Loss Ratio measure (step 6) or an agent example would answer it."
     recommended: fix
-    answer: null
+    answer: fix
   - id: other_changes
     type: free_text
     question: Anything else to change before the build is accepted (for example publish the DRAFT UC Pages, link pages to metric views, rename the agent)?
     evidence: README.md#other-changes
     required: false
-    answer: null
+    answer: Nothing else
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
-  comment: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: "2026-12-21"
+  comment: "Approved"
