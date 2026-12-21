@@ -2,6 +2,9 @@
 
 One line per Genie Code build session summary, newest first.
 
+* 2026-12-21 | wave 6 | session 10c | [Benchmark Questions: Cross-View](2026-12-21_w6-10c-cross-view-benchmark.md) | edit | pass
+* 2026-12-21 | wave 6 | session 10b | [Benchmark Questions: View Group B](2026-12-21_w6-10b-benchmark-group-b.md) | edit | pass
+* 2026-12-21 | wave 6 | session 10a | [Benchmark Questions: View Group A](2026-12-21_w6-10a-benchmark-group-a.md) | edit | pass
 * 2026-12-21 | wave 5 | session 09 | [Genie Agent Deployment & Probe](2026-12-21_w5-09-agent-deployment.md) | edit | pass
 * 2026-12-21 | wave 4 | session 08 | [Genie Agent Curation](2026-12-21_w4-08-agent-curation.md) | edit | pass
 * 2026-12-21 | wave 4 | session 07 | [UC Pages Registration](2026-12-21_w4-07-uc-pages.md) | edit | pass
