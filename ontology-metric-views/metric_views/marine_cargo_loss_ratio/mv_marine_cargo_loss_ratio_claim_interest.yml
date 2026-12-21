@@ -1,0 +1,139 @@
+# subdomain: claims_experience
+# Claim x currency x interest grain. One row of source = one claim, currency and interest
+# (cargo, expenses, general average). Every claim-currency has a row per interest, including
+# zero-amount placeholder rows, so row counts are not claim counts.
+# No joins: claim_financials is many_to_many on claim_id, currency_code (data_model_summary.md).
+version: 1.1
+comment: "Marine cargo claim amounts by interest (cargo indemnity, expenses, general average), in original currency and USD. The home of the general average population, which takes years to adjust and is tracked on its own. Original-currency amounts are only meaningful grouped by Original Currency."
+
+source: ${source_catalog}.${source_schema}.claim_interest_financials
+
+dimensions:
+  - name: Broker Claim Number
+    expr: source.broker_claim_number
+    comment: "Broker claim reference; one per claim"
+    synonyms:
+      - claim number
+      - claim
+  - name: Client Party ID
+    expr: source.client_party_id
+    comment: "Insured client party_id"
+    synonyms:
+      - client id
+  - name: Client Name
+    expr: source.client_name
+    comment: "Insured client name (sensitive)"
+    synonyms:
+      - client
+      - insured
+  - name: Policy Number
+    expr: source.policy_number
+    comment: "Policy (open cover) reference"
+    synonyms:
+      - policy
+  - name: Underwriting Year
+    expr: source.underwriting_year
+    comment: "Year of the policy's inception, year(pas_policy.inception)"
+    synonyms:
+      - UW year
+      - year of account
+  - name: Original Currency
+    expr: source.currency_code
+    comment: "ISO 4217 currency of the amounts (USD, GBP, EUR)"
+    synonyms:
+      - currency
+  - name: Interest
+    expr: source.interest
+    comment: "Eclipse movement interest: cargo (indemnity), expenses, or general average (contribution)"
+    synonyms:
+      - claim interest
+      - loss component
+  - name: Is General Average
+    expr: source.is_general_average
+    comment: "True on general average interest rows (decision general_average_definition: interest = 'general average'), including zero-amount rows"
+    synonyms:
+      - general average
+      - GA
+
+measures:
+  - name: Claim Count
+    expr: COUNT(DISTINCT source.claim_id)
+    comment: "Number of distinct claims"
+    synonyms:
+      - number of claims
+  - name: General Average Claim Count
+    expr: COUNT(DISTINCT source.claim_id) FILTER (WHERE `Is General Average` AND source.incurred <> 0)
+    comment: "Distinct claims with a non-zero general average amount. Every claim has a zero general average row, so the flag alone overcounts"
+    synonyms:
+      - GA claims
+      - general average claims
+  - name: Gross Incurred Loss (USD)
+    expr: SUM(source.incurred_usd)
+    comment: "Paid indemnity plus paid fees plus outstanding, USD at the ECLIPSE rate"
+    synonyms:
+      - incurred loss
+      - incurred
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Paid Indemnity (USD)
+    expr: SUM(source.paid_indemnity_usd)
+    comment: "Paid indemnity, USD"
+    synonyms:
+      - indemnity paid
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Paid Fees (USD)
+    expr: SUM(source.paid_fees_usd)
+    comment: "Paid fees (adjusters, surveyors and similar), USD"
+    synonyms:
+      - fees paid
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Outstanding Loss Reserve (USD)
+    expr: SUM(source.outstanding_usd)
+    comment: "Outstanding case reserve, USD"
+    synonyms:
+      - outstanding
+      - case reserve
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: General Average Incurred (USD)
+    expr: SUM(source.incurred_usd) FILTER (WHERE `Is General Average`)
+    comment: "Incurred on the general average interest, USD"
+    synonyms:
+      - GA incurred
+      - general average loss
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: General Average Share of Incurred
+    expr: MEASURE(`General Average Incurred (USD)`) / NULLIF(MEASURE(`Gross Incurred Loss (USD)`), 0)
+    comment: "General average incurred over all incurred, USD basis; fraction 0-1"
+    synonyms:
+      - GA share
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Gross Incurred Loss (Original Currency)
+    expr: SUM(source.incurred)
+    comment: "Incurred in the original currency. Only meaningful grouped by Original Currency"
+  - name: Paid Indemnity (Original Currency)
+    expr: SUM(source.paid_indemnity)
+    comment: "Paid indemnity in the original currency. Only meaningful grouped by Original Currency"
+  - name: Paid Fees (Original Currency)
+    expr: SUM(source.paid_fees)
+    comment: "Paid fees in the original currency. Only meaningful grouped by Original Currency"
+  - name: Outstanding Loss Reserve (Original Currency)
+    expr: SUM(source.outstanding)
+    comment: "Outstanding in the original currency. Only meaningful grouped by Original Currency"

@@ -2,6 +2,7 @@
 
 One line per Genie Code build session summary, newest first.
 
+* 2026-12-21 | wave 2 | session 05 | [Metric View YAML Synthesis](2026-12-21_w2-05-metric-view-synthesis.md) | edit | pass
 * 2026-12-21 | wave d8 | session G2 | [Record Gate 2 answers](2026-12-21_wd8-G2-record-gate2.md) | edit | pass
 * 2026-12-20 | wave d8 | session G2 | [Record Gate 2 answers](2026-12-20_wd8-G2-record-gate2.md) | edit | blocked
 * 2026-12-20 | wave d7 | session 28 | [Profile the published tables for the semantic layer](2026-12-20_wd7-28-profile-published.md) | edit | pass

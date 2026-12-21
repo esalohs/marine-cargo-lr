@@ -1,0 +1,99 @@
+# subdomain: claims_experience
+# Client x underwriting year x currency grain. One row of source = one client, underwriting year
+# and original currency. This published aggregate reconciles to the authoritative control
+# client_incurred_claims (Gate 2 decision reconciliation_result_client_incurred_claims).
+# No joins: policy_loss_ratio is many_to_many on client_party_id, underwriting_year.
+version: 1.1
+comment: "Reconciled claim totals by client, underwriting year and original currency: incurred, paid, outstanding, recoveries and net incurred in original currency and USD. Matches the client incurred claims control. Original-currency amounts are only meaningful grouped by Original Currency."
+
+source: ${source_catalog}.${source_schema}.claims_by_client_year_currency
+
+dimensions:
+  - name: Client Party ID
+    expr: source.client_party_id
+    comment: "Insured client party_id (decision client_grain)"
+    synonyms:
+      - client id
+  - name: Client Name
+    expr: source.client_name
+    comment: "Insured client name (sensitive)"
+    synonyms:
+      - client
+      - insured
+  - name: Underwriting Year
+    expr: source.underwriting_year
+    comment: "Year of the policy's inception, year(pas_policy.inception)"
+    synonyms:
+      - UW year
+      - year of account
+  - name: Original Currency
+    expr: source.currency_code
+    comment: "ISO 4217 currency of the amounts (USD, GBP, EUR)"
+    synonyms:
+      - currency
+
+measures:
+  - name: Claim Count (per Currency)
+    expr: SUM(source.claim_count)
+    comment: "Distinct claims per client, year and currency, summed. A claim with amounts in two currencies counts once per currency, so across currencies this overcounts; use Claim Count in mv_marine_cargo_loss_ratio_claims for distinct claims"
+  - name: Gross Incurred Loss (USD)
+    expr: SUM(source.incurred_usd)
+    comment: "Gross incurred loss, USD at the ECLIPSE rate on or before the valuation date"
+    synonyms:
+      - incurred loss
+      - incurred claims
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Paid Loss (USD)
+    expr: SUM(source.paid_usd)
+    comment: "Paid loss, USD"
+    synonyms:
+      - paid
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Outstanding Loss Reserve (USD)
+    expr: SUM(source.outstanding_usd)
+    comment: "Outstanding case reserve, USD"
+    synonyms:
+      - outstanding
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Recoveries (USD)
+    expr: SUM(source.recovered_usd)
+    comment: "Salvage and subrogation recoveries, USD (0 today)"
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Net Incurred Loss (USD)
+    expr: SUM(source.net_incurred_usd)
+    comment: "Incurred minus recoveries, USD. Equals gross today"
+    synonyms:
+      - net incurred
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Gross Incurred Loss (Original Currency)
+    expr: SUM(source.incurred)
+    comment: "Gross incurred in the original currency, as on the client incurred claims control. Only meaningful grouped by Original Currency"
+    synonyms:
+      - native incurred
+  - name: Paid Loss (Original Currency)
+    expr: SUM(source.paid)
+    comment: "Paid in the original currency. Only meaningful grouped by Original Currency"
+  - name: Outstanding Loss Reserve (Original Currency)
+    expr: SUM(source.outstanding)
+    comment: "Outstanding in the original currency. Only meaningful grouped by Original Currency"
+  - name: Recoveries (Original Currency)
+    expr: SUM(source.recovered)
+    comment: "Recoveries in the original currency (0 today). Only meaningful grouped by Original Currency"
+  - name: Net Incurred Loss (Original Currency)
+    expr: SUM(source.net_incurred)
+    comment: "Incurred minus recoveries in the original currency. Only meaningful grouped by Original Currency"
