@@ -2,6 +2,7 @@
 
 One line per Genie Code build session summary, newest first.
 
+* 2026-12-21 | wave a1 | session 27 | [Gate 3 review package](2026-12-21_wa1-27-acceptance-package.md) | edit | pass
 * 2026-12-21 | wave 14 | session 18 | [Independent Report Simulation](2026-12-21_w14-18-report-simulation.md) | edit | pass
 * 2026-12-21 | wave 13 | session 17 | [Tuning Iteration 6 (Conditional) & Tuning Summary](2026-12-21_w13-17-tuning-iteration-06-summary.md) | edit | pass
 * 2026-12-21 | wave 12 | session 16 | [Tuning Iteration 5 (Conditional, MV-First)](2026-12-21_w12-16-tuning-iteration-05.md) | edit | pass

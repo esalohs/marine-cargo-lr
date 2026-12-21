@@ -1,0 +1,121 @@
+version: 1
+gate: acceptance
+round: 1
+build_run_id: "819822750933730"
+created: "2026-12-21"
+readme: README.md
+questions:
+  - id: score_basis
+    type: finding
+    question: Accept that the benchmark and report-simulation scores are development build checks, not client results?
+    context: Final benchmark 85.0% overall (tuning 81.6%, holdout 94.9%); report simulation 93.8%. Baseline split numbers are unreliable (split-mapping bug fixed from iteration 1).
+    evidence: README.md#about-these-scores
+    affects: [docs/tuning/tuning_summary.md, docs/evaluation/report_simulation_results.md]
+    finding: "Scores come from crb_we_di_dev development data and the [dev ethan_lee] agent. Stop rule reached at iteration 4 (last deltas 2.63 / 1.75 pp, holdout gap 0.0 pp)."
+    recommended: accept
+    answer: null
+  - id: ambiguity_x_019
+    type: choice
+    question: "x-019: when asked to compare average claim size from the claim detail and from the policy figures, which reading is right?"
+    context: Two Claim Severity measures exist (claims view per claim, policy view at policy grain); the agent and the benchmark disagree.
+    evidence: README.md#ambiguity-x-019
+    affects: [mv_marine_cargo_loss_ratio_claims, mv_marine_cargo_loss_ratio_policy, docs/tuning/benchmark/cross_view.yml]
+    options:
+      - both measures side by side by underwriting year (claims view Claim Severity and policy view Claim Severity)
+      - one average claim size from the claims view only
+      - the question is unclear; reword the benchmark question
+    recommended: both measures side by side by underwriting year (claims view Claim Severity and policy view Claim Severity)
+    answer: null
+  - id: ambiguity_x_040
+    type: choice
+    question: "x-040: should recoveries next to the net loss ratio be shown by year only, or may the answer add a client breakdown?"
+    context: The agent adds a client breakdown that the benchmark answer does not have. Recoveries are 0 in the source (Gate 1).
+    evidence: README.md#ambiguity-x-040
+    affects: [mv_marine_cargo_loss_ratio_client_year_currency, docs/tuning/benchmark/cross_view.yml]
+    options:
+      - by underwriting year only (the benchmark is right; tighten the Recoveries (USD) comment)
+      - a client breakdown is acceptable when the yearly totals are right (accept extra columns in grading)
+    recommended: by underwriting year only (the benchmark is right; tighten the Recoveries (USD) comment)
+    answer: null
+  - id: ambiguity_x_055
+    type: choice
+    question: "x-055: what does 'expenses' mean when asked for expenses as a share of premium by year?"
+    context: It can be the Expenses interest (claims-handling expense incurred) or Paid Fees (adjuster and surveyor fees).
+    evidence: README.md#ambiguity-x-055
+    affects: [mv_marine_cargo_loss_ratio_claim_interest, docs/tuning/benchmark/cross_view.yml]
+    options:
+      - incurred on the Expenses interest (add an Expenses Incurred (USD) measure)
+      - Paid Fees (adjuster and surveyor fees)
+      - the question is unclear; reword the benchmark question
+    recommended: incurred on the Expenses interest (add an Expenses Incurred (USD) measure)
+    answer: null
+  - id: ambiguity_a_034
+    type: choice
+    question: "a-034: what should 'the ten clients with the most general average incurred in USD' return?"
+    context: Only one claim has non-zero general average (91,000 USD), so most clients tie at 0; the expected columns are ambiguous.
+    evidence: README.md#ambiguity-a-034
+    affects: [mv_marine_cargo_loss_ratio_claim_interest, docs/tuning/benchmark/group_a.yml]
+    options:
+      - client and general average incurred (USD) only, ranked, from a dedicated General Average Incurred (USD) measure
+      - client, general average incurred and its share of the client's total incurred
+      - the question is unclear; reword the benchmark question
+    recommended: client and general average incurred (USD) only, ranked, from a dedicated General Average Incurred (USD) measure
+    answer: null
+  - id: ambiguity_b_020
+    type: choice
+    question: "b-020: 'How many claim records per currency are there in each underwriting year?' Which answer is right?"
+    context: The agent breaks the count down by Original Currency; the benchmark expects the Claim Count (per Currency) measure by year only. The wording supports the agent.
+    evidence: README.md#ambiguity-b-020
+    affects: [mv_marine_cargo_loss_ratio_client_year_currency, docs/tuning/benchmark/group_b.yml]
+    options:
+      - a count per underwriting year and original currency (fix the benchmark answer)
+      - one count per underwriting year using Claim Count (per Currency) (keep the benchmark; rename or comment the measure)
+    recommended: a count per underwriting year and original currency (fix the benchmark answer)
+    answer: null
+  - id: benchmark_defects
+    type: finding
+    question: Accept that no benchmark defects were found in tuning?
+    context: The benchmark was not edited after the baseline. Ambiguity choices above may turn some failures into benchmark fixes.
+    evidence: README.md#benchmark-defects
+    affects: [docs/tuning/benchmark]
+    finding: "No benchmark defect recorded in iterations 1-4."
+    recommended: accept
+    answer: null
+  - id: remaining_join_failures
+    type: finding
+    question: Accept the 16 remaining join-issue and filter failures for this build, with right-grain measures or a cross-view table as the next fix?
+    context: Two views at different grains combined in one answer; ladder steps 1, 2, 5, 7, 8, 9 and 10 tried, steps 6/7 proposed but not applied.
+    evidence: README.md#join-and-filter-failures
+    affects: [ontology-metric-views/metric_views, data-pipelines]
+    finding: "Join issue: x-002, x-003, x-004, x-012, x-015, x-020, x-029, x-030, x-032, x-042, x-048, x-050, x-056. Filter / edge: x-028, a-037, b-036 (new in iteration 4, SQL did not succeed)."
+    recommended: accept
+    answer: null
+  - id: report_failure_r3_t07
+    type: finding
+    question: "Report r3_t07 (average days from accident to close for closed claims) failed: fix by exposing the dates, or accept?"
+    context: Ground truth 90.3 days; the agent said accident_date and close_date are not available.
+    evidence: README.md#report-failure-r3_t07
+    affects: [published.claim_financials, mv_marine_cargo_loss_ratio_claims]
+    finding: "accident_date and close_date exist in source loss_claims but are not carried into the published tables or metric views (missing column)."
+    recommended: fix
+    answer: null
+  - id: report_failure_r4_t08
+    type: finding
+    question: "Report r4_t08 (paid loss ratio overall) failed: fix with a Paid Loss Ratio measure, or accept?"
+    context: Ground truth 0.185; the agent said the ratio is not available although paid and premium are both in the views.
+    evidence: README.md#report-failure-r4_t08
+    affects: [mv_marine_cargo_loss_ratio_policy]
+    finding: "Agent capability: the agent did not divide paid loss by written premium. A Paid Loss Ratio measure (step 6) or an agent example would answer it."
+    recommended: fix
+    answer: null
+  - id: other_changes
+    type: free_text
+    question: Anything else to change before the build is accepted (for example publish the DRAFT UC Pages, link pages to metric views, rename the agent)?
+    evidence: README.md#other-changes
+    required: false
+    answer: null
+sign_off:
+  approve: null
+  answered_by: null
+  answered_on: null
+  comment: null
