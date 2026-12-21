@@ -219,3 +219,142 @@ decisions:
     gate: data
     round: 1
     file: reviews/gate2-data/round-1/questions.yaml
+- id: score_basis
+  question: Accept that the benchmark and report-simulation scores are development build checks, not client results?
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-21'
+  affects:
+  - docs/tuning/tuning_summary.md
+  - docs/evaluation/report_simulation_results.md
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+- id: ambiguity_x_019
+  question: 'x-019: when asked to compare average claim size from the claim detail and from the policy figures, which reading is right?'
+  answer: both measures side by side by underwriting year (claims view Claim Severity and policy view Claim Severity)
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-21'
+  affects:
+  - mv_marine_cargo_loss_ratio_claims
+  - mv_marine_cargo_loss_ratio_policy
+  - docs/tuning/benchmark/cross_view.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+- id: ambiguity_x_040
+  question: 'x-040: should recoveries next to the net loss ratio be shown by year only, or may the answer add a client breakdown?'
+  answer: by underwriting year only (the benchmark is right; tighten the Recoveries (USD) comment)
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-21'
+  affects:
+  - mv_marine_cargo_loss_ratio_client_year_currency
+  - docs/tuning/benchmark/cross_view.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+- id: ambiguity_x_055
+  question: 'x-055: what does ''expenses'' mean when asked for expenses as a share of premium by year?'
+  answer: incurred on the Expenses interest (add an Expenses Incurred (USD) measure)
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-21'
+  affects:
+  - mv_marine_cargo_loss_ratio_claim_interest
+  - docs/tuning/benchmark/cross_view.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+- id: ambiguity_a_034
+  question: 'a-034: what should ''the ten clients with the most general average incurred in USD'' return?'
+  answer: client and general average incurred (USD) only, ranked, from a dedicated General Average Incurred (USD) measure
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-21'
+  affects:
+  - mv_marine_cargo_loss_ratio_claim_interest
+  - docs/tuning/benchmark/group_a.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+- id: ambiguity_b_020
+  question: 'b-020: ''How many claim records per currency are there in each underwriting year?'' Which answer is right?'
+  answer: a count per underwriting year and original currency (fix the benchmark answer)
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-21'
+  affects:
+  - mv_marine_cargo_loss_ratio_client_year_currency
+  - docs/tuning/benchmark/group_b.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+- id: benchmark_defects
+  question: Accept that no benchmark defects were found in tuning?
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-21'
+  affects:
+  - docs/tuning/benchmark
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+- id: remaining_join_failures
+  question: Accept the 16 remaining join-issue and filter failures for this build, with right-grain measures or a cross-view table as the next fix?
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-21'
+  affects:
+  - ontology-metric-views/metric_views
+  - data-pipelines
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+- id: report_failure_r3_t07
+  question: 'Report r3_t07 (average days from accident to close for closed claims) failed: fix by exposing the dates, or accept?'
+  answer: fix
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-21'
+  affects:
+  - published.claim_financials
+  - mv_marine_cargo_loss_ratio_claims
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+- id: report_failure_r4_t08
+  question: 'Report r4_t08 (paid loss ratio overall) failed: fix with a Paid Loss Ratio measure, or accept?'
+  answer: fix
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-21'
+  affects:
+  - mv_marine_cargo_loss_ratio_policy
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+- id: other_changes
+  question: Anything else to change before the build is accepted (for example publish the DRAFT UC Pages, link pages to metric views, rename the agent)?
+  answer: Nothing else
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-21'
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml

@@ -2,6 +2,7 @@
 
 One line per Genie Code build session summary, newest first.
 
+* 2026-12-21 | wave a2 | session G3 | [Record Gate 3 answers and write the build summary](2026-12-21_wa2-G3-record-gate3-build-summary.md) | edit | pass
 * 2026-12-21 | wave a2 | session G3 | [Record Gate 3 answers and write the build summary](2026-12-21_wa2-G3-record-gate3.md) | edit | blocked
 * 2026-12-21 | wave a1 | session 27 | [Gate 3 review package](2026-12-21_wa1-27-acceptance-package.md) | edit | pass
 * 2026-12-21 | wave 14 | session 18 | [Independent Report Simulation](2026-12-21_w14-18-report-simulation.md) | edit | pass
