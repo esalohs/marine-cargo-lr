@@ -21,3 +21,5 @@ Source tables: published.loss_claims_financial_detail, raw.pas_policy
 Proxy: denominator is gross written premium, not earned premium.
 
 sum(paid_total where is_current) / sum(gross_premium) by underwriting year.
+
+Not a pre-computed measure. In the metric views, compute it across two views: Paid Loss (USD) from mv_marine_cargo_loss_ratio_claims divided by Written Gross Premium (USD) from mv_marine_cargo_loss_ratio_policy. Aggregate each view separately by Underwriting Year, join the two results on Underwriting Year, then divide.

@@ -78,5 +78,64 @@
       "correct": 88,
       "n": 114
     }
+  },
+  {
+    "changes": [
+      {
+        "detail": "Gross Incurred Loss comment: expenses/cargo filter guidance",
+        "step": 1,
+        "view": "claim_interest"
+      },
+      {
+        "detail": "Paid Indemnity/Paid Fees Original Currency comments: cross-view currency split",
+        "step": 1,
+        "view": "claim_interest"
+      },
+      {
+        "detail": "Claim Count (per Currency) comment: year-level aggregation note",
+        "step": 1,
+        "view": "client_year_currency"
+      },
+      {
+        "detail": "Recoveries (USD) comment: year-level aggregation note",
+        "step": 1,
+        "view": "client_year_currency"
+      },
+      {
+        "detail": "Claim Severity (USD) comment: prefer policy-grain for avg claim size by UW year",
+        "step": 1,
+        "view": "policy"
+      },
+      {
+        "detail": "Glossary: Paid Loss Ratio (updated body), Outstanding Reserves to Premium Ratio (new), Indemnity Share of Premium (new); UC Pages upserted",
+        "step": 8
+      },
+      {
+        "detail": "Agent instruction: cross-view CTE join pattern on shared key",
+        "step": 9
+      },
+      {
+        "detail": "Agent instruction: ORDER BY + LIMIT for top-N (not RANK/ROW_NUMBER)",
+        "step": 9
+      },
+      {
+        "detail": "Agent instruction: run query even if result is null/zero",
+        "step": 9
+      }
+    ],
+    "eval_run_id": "01f1fcf4936313c1bd787592cc907ae6",
+    "holdout": {
+      "accuracy": 0.8461538461538461,
+      "correct": 33,
+      "n": 39
+    },
+    "iteration": 2,
+    "label": "iteration_02",
+    "started_at": "2026-12-21T04:42:00+00:00",
+    "tuning": {
+      "accuracy": 0.7719298245614035,
+      "correct": 88,
+      "n": 114
+    }
   }
 ]

@@ -2850,7 +2850,10 @@
       {
         "content": [
           "Take premium and loss ratios only from mv_marine_cargo_loss_ratio_policy; never combine premium with a claim-level view, because claim rows repeat each policy's premium.",
-          "Earned or adjusted premium, a paid loss ratio and accident-year figures are not available in these views; say so instead of substituting another measure."
+          "Earned or adjusted premium, a paid loss ratio and accident-year figures are not available in these views; say so instead of substituting another measure.",
+          "When a question needs measures from two different metric views, aggregate each view in its own CTE grouped by the shared key (Underwriting Year, Client Party ID, or Policy Number), then JOIN the two CTEs on that key. Never query two metric views in a single SELECT.",
+          "When asked for 'top N' or 'bottom N' results by some measure, use ORDER BY with LIMIT N. Do not use RANK(), ROW_NUMBER() or other window functions unless the question explicitly asks for a ranking column.",
+          "When asked about a measure on a population that logically produces null or zero (for example, average claim size on policies with no claims), run the query and return the result rather than answering only in text."
         ],
         "id": "c086c407da44535193c7a6669c831f49"
       }

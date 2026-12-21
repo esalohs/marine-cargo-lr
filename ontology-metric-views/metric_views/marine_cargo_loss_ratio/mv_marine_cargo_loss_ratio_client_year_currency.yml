@@ -35,7 +35,7 @@ dimensions:
 measures:
   - name: Claim Count (per Currency)
     expr: SUM(source.claim_count)
-    comment: "Number of claim records per currency: distinct claims per client, year and currency, summed. A claim with amounts in two currencies counts once per currency, so across currencies this overcounts; use Claim Count in mv_marine_cargo_loss_ratio_claims for distinct claims. Comparing the two shows clients with claims in more than one currency"
+    comment: "Number of claim records per currency: distinct claims per client, year and currency, summed. A claim with amounts in two currencies counts once per currency, so across currencies this overcounts; use Claim Count in mv_marine_cargo_loss_ratio_claims for distinct claims. Comparing the two shows clients with claims in more than one currency. Grouped by Underwriting Year alone (no Original Currency in the output), it gives the total claim-currency records per year"
     synonyms:
       - claim records per currency
       - claims per currency
@@ -70,7 +70,7 @@ measures:
       abbreviation: compact
   - name: Recoveries (USD)
     expr: SUM(source.recovered_usd)
-    comment: "Salvage and subrogation recoveries, USD (0 today)"
+    comment: "Salvage and subrogation recoveries, USD (0 today). When showing recoveries by year, aggregate at Underwriting Year level only unless the question names clients"
     format:
       type: currency
       currency_code: USD

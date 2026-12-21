@@ -126,3 +126,23 @@ For step 9 actions, every applicable MV step was tried in iteration 1 or is prop
 ## Priority
 
 Steps 1 and 6 (MV comment + new measures) cover 7 questions and are lowest-effort. Step 8 (glossary) covers 3 questions. Step 9 (agent instruction for cross-view join) covers 16 questions and is the main lever for iteration 2 if the MV changes don't suffice — but the MV-first rule requires trying steps 1/6/8 first and evaluating before applying step 9.
+
+
+## Applied — Iteration 2 (session 13, run 819822750933730)
+
+| Action | Status | Outcome |
+|---|---|---|
+| Step 1: Claim Count (per Currency) comment (b-020) | applied | b-020 fixed |
+| Step 1: Claim Severity (USD) on policy comment (b-035) | applied | b-035 fixed |
+| Step 1: Gross Incurred Loss (USD) on claim_interest comment (a-037, x-055) | applied | a-037 still failing; x-055 still failing; regressed a-018, a-024, a-034 (comment too broad) |
+| Step 1: Recoveries (USD) on client_year_currency comment (x-040) | applied | x-040 still failing |
+| Step 1: Original currency measures on claim_interest comment (x-009) | applied | x-009 fixed |
+| Step 6: Expenses Incurred (USD) + Cargo Incurred (USD) measures (x-055, x-012) | reverted | benchmark coverage fails: new measures have no questions in the frozen benchmark set |
+| Step 8: Paid loss ratio glossary + UC Page (x-002) | applied | x-002 still failing (sql_succeeded=False) |
+| Step 8: Outstanding reserves to premium ratio glossary + UC Page (x-029) | applied | x-029 still failing |
+| Step 8: Indemnity share of premium glossary + UC Page (x-030) | applied | x-030 still failing |
+| Step 9: Cross-view CTE join instruction (16 questions) | applied | x-042 fixed; 15 still failing; regressed x-031, x-047, x-054 (instruction too strict) |
+| Step 9: ORDER BY + LIMIT for top-N (b-046) | applied | b-046 fixed |
+| Step 9: Run query even if result is null (b-050) | applied | b-050 fixed |
+
+Net: 6 fixed (b-020, b-035, b-046, b-050, x-009, x-042), 6 regressed (a-018, a-024, a-034, x-031, x-047, x-054). Tuning accuracy unchanged at 77.2% (88/114). Holdout +1 to 84.6% (33/39).

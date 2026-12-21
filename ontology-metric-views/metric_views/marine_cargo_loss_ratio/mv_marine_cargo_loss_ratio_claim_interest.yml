@@ -69,7 +69,7 @@ measures:
       - general average claims
   - name: Gross Incurred Loss (USD)
     expr: SUM(source.incurred_usd)
-    comment: "Paid indemnity plus paid fees plus outstanding, USD at the ECLIPSE rate"
+    comment: "Paid indemnity plus paid fees plus outstanding, all interests, USD at the ECLIPSE rate. For 'expenses incurred' or 'claims-handling expenses' filter Interest = 'expenses' on this measure (MEASURE(`Gross Incurred Loss (USD)`) FILTER (WHERE Interest = 'expenses')); do not use Paid Fees (USD), which is a different amount. Likewise Interest = 'cargo' gives cargo (indemnity) incurred"
     synonyms:
       - incurred loss
       - incurred
@@ -140,10 +140,10 @@ measures:
     comment: "Incurred in the original currency. Only meaningful grouped by Original Currency"
   - name: Paid Indemnity (Original Currency)
     expr: SUM(source.paid_indemnity)
-    comment: "Paid indemnity in the original currency. Only meaningful grouped by Original Currency"
+    comment: "Paid indemnity in the original currency. Only meaningful grouped by Original Currency. To split paid 'in each currency' into indemnity and fees against total paid on the claims, group this view by Original Currency and join Paid Loss (Original Currency) from mv_marine_cargo_loss_ratio_claims on Original Currency"
   - name: Paid Fees (Original Currency)
     expr: SUM(source.paid_fees)
-    comment: "Paid fees in the original currency. Only meaningful grouped by Original Currency"
+    comment: "Paid fees in the original currency. Only meaningful grouped by Original Currency. Use with Paid Indemnity (Original Currency) for the per-currency split of paid amounts"
   - name: Outstanding Loss Reserve (Original Currency)
     expr: SUM(source.outstanding)
     comment: "Outstanding in the original currency. Only meaningful grouped by Original Currency"

@@ -39,3 +39,13 @@ Build run 819822750933730, 2026-12-21. SDK `genie_ontology_modeled_knowledge_sdk
 | Salvage | created | e57efb97-21b8-4cd6-aedc-86a45c64d7e6 | DRAFT | marine-cargo-lr / claims_experience | none |
 | Subrogation | created | c2407e34-04c7-48c6-b0b9-cf6cf782c750 | DRAFT | marine-cargo-lr / claims_experience | none |
 | Underwriting Year | created | 90526370-5f50-439b-abc1-5a769b586560 | DRAFT | marine-cargo-lr / loss_ratio | none |
+
+## Tuning iteration 2 (session 13, wave 9)
+
+Build run 819822750933730, 2026-12-21. Tuning ladder step 8 from `docs/tuning/tuning_plan_02.md`. Same call (`dry_run=True` first, then `dry_run=False`, `status="DRAFT"`, same domain). 31 terms parsed: 2 created, 1 updated, 28 unchanged, 0 errors. A dry run afterwards reported 31 unchanged.
+
+| Term | Action | Page id | Status | Domain / subdomain | Error |
+|---|---|---|---|---|---|
+| Indemnity Share of Premium | created | 2a130dd9-90fc-44dd-aef6-794825e81659 | DRAFT | marine-cargo-lr / loss_ratio | none |
+| Outstanding Reserves to Premium Ratio | created | 7a0c0cdc-8894-4749-bda0-84c33c5ac7b6 | DRAFT | marine-cargo-lr / loss_ratio | none |
+| Paid Loss Ratio | updated (body: cross-view calculation) | 5b724545-89cf-4381-bf54-623c723e36d9 | DRAFT | marine-cargo-lr / loss_ratio | none |

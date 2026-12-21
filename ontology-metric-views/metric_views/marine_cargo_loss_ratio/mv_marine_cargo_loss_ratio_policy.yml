@@ -173,7 +173,7 @@ measures:
         places: 2
   - name: Claim Severity (USD)
     expr: MEASURE(`Gross Incurred Loss (USD)`) / NULLIF(MEASURE(`Claim Count`), 0)
-    comment: "Average gross incurred loss per claim, USD"
+    comment: "Average gross incurred loss per claim, USD. For average claim size by Underwriting Year, prefer this policy-grain measure"
     synonyms:
       - claim severity
       - average claim
