@@ -2,6 +2,7 @@
 
 One line per Genie Code build session summary, newest first.
 
+* 2026-12-21 | wave 12 | session 16 | [Tuning Iteration 5 (Conditional, MV-First)](2026-12-21_w12-16-tuning-iteration-05.md) | edit | pass
 * 2026-12-21 | wave 11 | session 15 | [Tuning Iteration 4 (Conditional, MV-First)](2026-12-21_w11-15-tuning-iteration-04.md) | edit | pass
 * 2026-12-21 | wave 10 | session 14 | [Tuning Iteration 3 (MV-First)](2026-12-21_w10-14-tuning-iteration-03.md) | edit | pass
 * 2026-12-21 | wave 9 | session 13 | [Tuning Iteration 2 (MV-First)](2026-12-21_w9-13-tuning-iteration-02.md) | edit | pass
