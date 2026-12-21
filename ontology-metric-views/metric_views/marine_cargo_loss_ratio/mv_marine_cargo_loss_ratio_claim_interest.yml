@@ -4,7 +4,7 @@
 # zero-amount placeholder rows, so row counts are not claim counts.
 # No joins: claim_financials is many_to_many on claim_id, currency_code (data_model_summary.md).
 version: 1.1
-comment: "Marine cargo claim amounts by interest (cargo indemnity, expenses, general average), in original currency and USD. The home of the general average population, which takes years to adjust and is tracked on its own. Original-currency amounts are only meaningful grouped by Original Currency."
+comment: "Marine cargo claim amounts by interest (cargo indemnity, expenses, general average), in original currency and USD. The home of the general average population, which takes years to adjust and is tracked on its own. Original-currency amounts are only meaningful grouped by Original Currency. Use this view for indemnity, fees, expenses and general average splits; for premium alongside them, aggregate this view and mv_marine_cargo_loss_ratio_policy separately by Underwriting Year (or Policy Number / Client Party ID) and join the results on that key."
 
 source: ${source_catalog}.${source_schema}.claim_interest_financials
 
@@ -17,12 +17,12 @@ dimensions:
       - claim
   - name: Client Party ID
     expr: source.client_party_id
-    comment: "Insured client party_id"
+    comment: "Insured client party_id. The client key: group and join client figures on Client Party ID (not Client Name) and show it next to Client Name in client lists and rankings"
     synonyms:
       - client id
   - name: Client Name
     expr: source.client_name
-    comment: "Insured client name (sensitive)"
+    comment: "Insured client name (sensitive). Not a key: use Client Party ID to group or join clients and show both"
     synonyms:
       - client
       - insured
@@ -44,7 +44,7 @@ dimensions:
       - currency
   - name: Interest
     expr: source.interest
-    comment: "Eclipse movement interest: cargo (indemnity), expenses, or general average (contribution)"
+    comment: "Eclipse movement interest, exact values 'cargo' (indemnity), 'expenses' (claims-handling expenses) and 'general average' (contribution). Filter Interest = 'expenses' for expenses incurred and divide by all-interest Gross Incurred Loss (USD) for the expense share of incurred"
     synonyms:
       - claim interest
       - loss component
@@ -79,18 +79,24 @@ measures:
       abbreviation: compact
   - name: Paid Indemnity (USD)
     expr: SUM(source.paid_indemnity_usd)
-    comment: "Paid indemnity, USD"
+    comment: "Paid indemnity (claim payments to the insured, excluding fees), USD. Only on this view"
     synonyms:
       - indemnity paid
+      - paid indemnity
+      - indemnity payments
     format:
       type: currency
       currency_code: USD
       abbreviation: compact
   - name: Paid Fees (USD)
     expr: SUM(source.paid_fees_usd)
-    comment: "Paid fees (adjusters, surveyors and similar), USD"
+    comment: "Paid fees (adjusters, surveyors and similar), USD. Only on this view"
     synonyms:
       - fees paid
+      - paid fees
+      - adjuster fees
+      - surveyor fees
+      - fees for adjusters and surveyors
     format:
       type: currency
       currency_code: USD
@@ -117,9 +123,13 @@ measures:
       abbreviation: compact
   - name: General Average Share of Incurred
     expr: MEASURE(`General Average Incurred (USD)`) / NULLIF(MEASURE(`Gross Incurred Loss (USD)`), 0)
-    comment: "General average incurred over all incurred, USD basis; fraction 0-1"
+    comment: "Share of incurred that comes from general average: General Average Incurred (USD) over all-interest Gross Incurred Loss (USD); fraction 0-1. Use this measure rather than computing the percentage by hand"
     synonyms:
       - GA share
+      - general average share
+      - share of incurred from general average
+      - general average percentage of incurred
+      - part of incurred that is general average
     format:
       type: percentage
       decimal_places:

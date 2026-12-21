@@ -4,7 +4,7 @@
 # mv_marine_cargo_loss_ratio_policy (joining policy_loss_ratio would repeat premium per claim row).
 # No joins: policy and client attributes are already on the published table.
 version: 1.1
-comment: "Marine cargo claim financials at current valuation: incurred, paid, outstanding, recoveries and net incurred, in original currency and USD, by claim, client, policy, underwriting year, currency, claim status and loss location type. Original-currency amounts are only meaningful grouped by Original Currency; use the USD measures across currencies."
+comment: "Marine cargo claim financials at current valuation: incurred, paid, outstanding, recoveries and net incurred, in original currency and USD, by claim, client, policy, underwriting year, currency, claim status and loss location type. Original-currency amounts are only meaningful grouped by Original Currency; use the USD measures across currencies. No premium here: for premium next to claim figures, aggregate this view and mv_marine_cargo_loss_ratio_policy separately by the shared key (Underwriting Year, Policy Number or Client Party ID) and join the two results on that key; never join at row level."
 
 source: ${source_catalog}.${source_schema}.claim_financials
 
@@ -24,23 +24,24 @@ dimensions:
       - open or closed
   - name: Client Party ID
     expr: source.client_party_id
-    comment: "Insured client party_id (decision client_grain); never a broker office"
+    comment: "Insured client party_id (decision client_grain); never a broker office. The client key: group and join client figures across views on Client Party ID (not Client Name) and show it next to Client Name in client lists and rankings"
     synonyms:
       - client id
       - insured id
   - name: Client Name
     expr: source.client_name
-    comment: "Insured client name (sensitive)"
+    comment: "Insured client name (sensitive). Not a key: use Client Party ID to group or join clients and show both"
     synonyms:
       - client
       - insured
       - assured
   - name: Policy Number
     expr: source.policy_number
-    comment: "Policy (open cover) reference the claim attaches to"
+    comment: "Policy (open cover) reference the claim attaches to, e.g. 95025M25. When claims are filtered to an open cover, show Policy Number in the output. Join key to mv_marine_cargo_loss_ratio_policy (many claims to one policy)"
     synonyms:
       - policy
       - open cover
+      - open cover number
   - name: Underwriting Year
     expr: source.underwriting_year
     comment: "Year of the policy's inception, year(pas_policy.inception) (Gate 1 decision underwriting_year)"
@@ -63,7 +64,7 @@ dimensions:
       - transit or storage
   - name: Has General Average
     expr: source.has_general_average
-    comment: "True when the claim has non-zero general average amounts"
+    comment: "True when the claim has non-zero general average amounts (claim-level flag). To compare general average policies with the rest, use Has General Average in mv_marine_cargo_loss_ratio_policy"
     synonyms:
       - general average claim
       - GA claim
@@ -191,10 +192,13 @@ measures:
       abbreviation: compact
   - name: Paid to Incurred Ratio
     expr: MEASURE(`Paid Loss (USD)`) / NULLIF(MEASURE(`Gross Incurred Loss (USD)`), 0)
-    comment: "Paid loss over gross incurred loss, USD basis; fraction 0-1. Shows how much of incurred is settled"
+    comment: "Paid loss over gross incurred loss, USD basis; fraction 0-1. Shows how much of incurred is settled; below 1 means part of incurred is still unpaid"
     synonyms:
       - paid ratio
       - settled share
+      - share of incurred paid
+      - paid share of incurred
+      - unpaid share of incurred
     format:
       type: percentage
       decimal_places:

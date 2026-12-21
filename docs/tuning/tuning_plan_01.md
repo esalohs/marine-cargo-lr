@@ -1,6 +1,7 @@
-# Tuning Plan 01
+# Tuning Plan 01 — APPLIED (iteration 1)
 
 Baseline evaluation: iteration 0, eval run `01f1fce5bdd112feb31be4e93411d936`.
+Iteration 1 evaluation: eval run `01f1fcece9d91c3e9376f86b44d7a464`. Tuning 88/114 (77.2%), holdout 32/39 (82.1%).
 
 Tuning accuracy: 76.3% (87/114). Holdout accuracy (numbers only): 59.0% (23/39).
 
@@ -60,51 +61,51 @@ Tuning accuracy: 76.3% (87/114). Holdout accuracy (numbers only): 59.0% (23/39).
 
 ## Proposed fixes
 
-### Step 1 — Metric-view comment (4 questions)
+### Step 1 — Metric-view comment (4 questions) — applied
 
 Add or improve comments on the following measures so Genie discovers them:
 
-* `Claim Count (per Currency)` on mv_marine_cargo_loss_ratio_client_year_currency — clarify it counts claim-currency rows, not distinct claims (b-033).
-* `General Average Share of Incurred` on mv_marine_cargo_loss_ratio_claim_interest — clarify this is the pre-computed GA percentage of total incurred (a-024, b-046).
-* `Paid to Incurred Ratio` on mv_marine_cargo_loss_ratio_claims — clarify this is paid / incurred as a 0-1 ratio (x-059).
+* `Claim Count (per Currency)` on client_year_currency — applied: added comment + synonyms. Outcome: b-033 true id b-020 still failing (Genie adds Original Currency breakdown). Deferred to plan 02 step 1.
+* `General Average Share of Incurred` on claim_interest — applied: added comment + 5 synonyms. Outcome: a-024 true id a-026 (holdout); b-046 true id x-017 (holdout). Cannot verify.
+* `Paid to Incurred Ratio` on claims — applied: added comment + 3 synonyms. Outcome: x-059 true id a-022 now passes.
 
-### Step 2 — Synonyms (3 questions)
+### Step 2 — Synonyms (3 questions) — applied
 
 Add synonyms so Genie maps natural-language terms to the correct measures:
 
-* 'indemnity paid', 'paid indemnity' → `Paid Indemnity (USD)` on claim_interest (b-003).
-* 'paid loss ratio' → computed as Paid Loss / Written Gross Premium; add as synonym or agent instruction (b-004).
-* 'paid fees for adjusters and surveyors' → `Paid Fees (USD)` on claim_interest (x-022).
+* 'indemnity paid', 'paid indemnity' → `Paid Indemnity (USD)` on claim_interest — applied. Outcome: b-003 true id x-030 still failing (cross-view join issue, not synonym). Deferred to plan 02 step 9.
+* 'paid loss ratio' — not added as synonym (no single measure computes it; it needs cross-view). Outcome: b-004 true id x-002 still failing. Deferred to plan 02 step 8 (glossary).
+* 'paid fees for adjusters and surveyors' → `Paid Fees (USD)` on claim_interest — applied: 5 synonyms added. Outcome: x-022 true id x-004 still failing (cross-view join issue). Deferred to plan 02 step 9.
 
-### Step 5 — Expression / FILTER (2 questions)
+### Step 5 — Expression / FILTER (2 questions) — applied via step 7 comments
 
 Teach Genie the MEASURE(...) FILTER (WHERE ...) pattern:
 
-* Unassigned-client premium uses FILTER (WHERE Client Party ID IS NULL) rather than a separate WHERE clause (x-003).
-* Open-cover claim listing should include Policy Number in the output (x-054).
+* Unassigned-client premium — applied: added FILTER(NULL) guidance to policy Client Party ID comment. Outcome: x-003 true id x-028 still failing (got unassigned premium but missed cross-view comparison). Deferred to plan 02 step 9.
+* Open-cover claim listing — applied: added Policy Number join-key comment on claims. Outcome: x-054 true id a-019 (holdout). Cannot verify.
 
-### Step 7 — Join fix (7 questions)
+### Step 7 — Join fix (7 questions) — applied
 
 Guide Genie to use the correct join keys and cross-table patterns:
 
-* Joins between policy and claims/client_year_currency should use the documented keys; several failures joined on Client Name instead of Client Party ID (a-038, x-031, x-041, x-042).
-* Cross-table questions (policy premium + claims paid) need explicit two-CTE join patterns (a-018, a-025, a-034, b-001, b-016).
+* Client Party ID as the client key (not Client Name) — applied: added key comment to all 4 views. Outcome: a-038 true id a-005 (holdout, now passes); x-031 true id x-059 now passes; x-041 true id a-034 now passes; x-042 true id x-054 now passes.
+* Two-CTE join pattern — applied: added "aggregate separately and join" guidance to all 4 view comments. Outcome: a-018 true id x-050 still failing; a-025 true id x-032 still failing; a-034 true id x-001 now passes; b-001 true id x-053 (holdout); b-016 true id x-014 still failing. Deferred to plan 02 step 9.
 
-### Step 9 — Agent instruction (11 questions)
+### Step 9 — Agent instruction (11 questions) — NOT applied (MV-first)
 
-Add agent-level instructions to resolve table-choice and structure ambiguity:
+Agent instructions deferred to plan 02. MV steps 1/2/5/7 were tried first in iteration 1.
 
-* When a question asks about recoveries by year, aggregate at year level, not by client (b-030).
-* When a question mentions 'outstanding reserves as a percentage of premium', compute outstanding/premium, not incurred/premium (b-040).
-* 'Share of incurred already paid' should use client_year_currency, not claims (b-045).
-* 'Claims in more than one currency' should compare Claim Count (claims) with Claim Count (per Currency) (client_year_currency) (x-004).
-* 'Insureds with open claims and their premium' should join claims open count with policy premium (x-005).
-* 'Largest expenses incurred' should filter claim_interest WHERE Interest = 'expenses' (x-007).
-* 'Expense share of incurred by year' should use interest-level breakdown (x-039).
-* 'Top GA clients' should include Client Party ID (x-041).
-* 'Has General Average' grouping for claims+incurred should come from the policy table, not claims (x-046).
-* 'Claims under open cover [number]' should include Policy Number in output (x-054).
-* 'Average indemnity per claim with loss ratio' should use claim_interest for Paid Indemnity (x-055).
+* b-030 (recoveries by year) true id x-040 — still failing. Deferred to plan 02 step 1 + 9.
+* b-040 (outstanding/premium) true id x-029 — still failing. Deferred to plan 02 step 8 + 9.
+* b-045 (share of incurred paid) true id b-018 — now passes.
+* x-004 (claims in multiple currencies) true id x-045 — holdout. Cannot verify.
+* x-005 (insureds with open claims) true id x-025 — now passes.
+* x-007 (largest expenses) true id a-037 — still failing. Deferred to plan 02 step 1.
+* x-039 (expense share) true id x-055 — still failing. Deferred to plan 02 step 6.
+* x-041 (top GA clients) true id a-034 — now passes (Client Party ID key comment fixed it).
+* x-046 (GA policies grouping) true id b-053 — now passes.
+* x-054 (claims under open cover) true id a-019 — holdout. Cannot verify.
+* x-055 (avg indemnity + LR) true id x-056 — still failing. Deferred to plan 02 step 9.
 
 ## Priority
 

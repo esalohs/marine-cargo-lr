@@ -3,7 +3,7 @@
 # Premium is read only at this grain (claim-grain joins to policy fan out premium; data_model_summary.md).
 # No joins: every attribute needed is on the published policy table.
 version: 1.1
-comment: "Marine cargo loss ratio at policy grain: written gross premium (USD) against gross and net incurred losses (USD) of the policy's claims, by underwriting year and client. Loss ratios are on written gross premium, not earned or adjusted premium (Gate 1 decision premium_basis), and in USD only (decision loss_ratio_currency). Recoveries are 0 in the source today, so net equals gross."
+comment: "Marine cargo loss ratio at policy grain: written gross premium (USD) against gross and net incurred losses (USD) of the policy's claims, by underwriting year and client. Loss ratios are on written gross premium, not earned or adjusted premium (Gate 1 decision premium_basis), and in USD only (decision loss_ratio_currency). Recoveries are 0 in the source today, so net equals gross. Paid, outstanding, recoveries, indemnity and fees are not on this view: for those next to premium, aggregate this view and the claims (or claim interest) view separately by Underwriting Year, Policy Number or Client Party ID and join the two results on that key; never join at row level (premium would repeat per claim)."
 
 source: ${source_catalog}.${source_schema}.policy_loss_ratio
 
@@ -24,13 +24,13 @@ dimensions:
       - policy year
   - name: Client Party ID
     expr: source.client_party_id
-    comment: "Insured client party_id, taken from the policy's claims (decision premium_client_attribution). Null on the 10 policies without claims, whose premium is unassigned"
+    comment: "Insured client party_id, taken from the policy's claims (decision premium_client_attribution). Null on the 10 policies without claims, whose premium is unassigned: premium with no client assigned is MEASURE(`Written Gross Premium (USD)`) FILTER (WHERE `Client Party ID` IS NULL). The client key for joining client figures across views (not Client Name)"
     synonyms:
       - client id
       - insured id
   - name: Client Name
     expr: source.client_name
-    comment: "Insured client name (sensitive). Null on policies without claims"
+    comment: "Insured client name (sensitive). Null on policies without claims. Not a key: use Client Party ID to group or join clients and show both"
     synonyms:
       - client
       - insured
@@ -58,7 +58,7 @@ dimensions:
     comment: "True when the policy has at least one claim"
   - name: Has General Average
     expr: source.general_average_incurred_usd <> 0
-    comment: "True when the policy has a non-zero general average incurred amount"
+    comment: "True when the policy has a non-zero general average incurred amount. Use this policy-level flag to compare claims and incurred of general average policies with the rest"
     synonyms:
       - GA policy
 

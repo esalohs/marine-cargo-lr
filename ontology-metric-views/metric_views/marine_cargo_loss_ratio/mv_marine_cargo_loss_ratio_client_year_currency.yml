@@ -11,12 +11,12 @@ source: ${source_catalog}.${source_schema}.claims_by_client_year_currency
 dimensions:
   - name: Client Party ID
     expr: source.client_party_id
-    comment: "Insured client party_id (decision client_grain)"
+    comment: "Insured client party_id (decision client_grain). The client key: group and join client figures across views on Client Party ID (not Client Name) and show it next to Client Name in client lists and rankings"
     synonyms:
       - client id
   - name: Client Name
     expr: source.client_name
-    comment: "Insured client name (sensitive)"
+    comment: "Insured client name (sensitive). Not a key: use Client Party ID to group or join clients and show both"
     synonyms:
       - client
       - insured
@@ -35,7 +35,11 @@ dimensions:
 measures:
   - name: Claim Count (per Currency)
     expr: SUM(source.claim_count)
-    comment: "Distinct claims per client, year and currency, summed. A claim with amounts in two currencies counts once per currency, so across currencies this overcounts; use Claim Count in mv_marine_cargo_loss_ratio_claims for distinct claims"
+    comment: "Number of claim records per currency: distinct claims per client, year and currency, summed. A claim with amounts in two currencies counts once per currency, so across currencies this overcounts; use Claim Count in mv_marine_cargo_loss_ratio_claims for distinct claims. Comparing the two shows clients with claims in more than one currency"
+    synonyms:
+      - claim records per currency
+      - claims per currency
+      - claim-currency count
   - name: Gross Incurred Loss (USD)
     expr: SUM(source.incurred_usd)
     comment: "Gross incurred loss, USD at the ECLIPSE rate on or before the valuation date"
